@@ -282,8 +282,11 @@ Per-source notes:
 
 ## Archived (Wayback) protocol links
 
-12 protocols point at `web.archive.org` captures rather than the hospital's own
-site, all of them Brigham and Women's rows. In August
+13 protocols point at `web.archive.org` captures rather than the hospital's own
+site: 12 Brigham and Women's rows, plus Sanford Health's Orthobiological Repair
+booklet (Rev 04/2022), archived 2026-11-23 after it 404'd. Sanford still hosts an
+older Feb 2020 flyer of that guideline (`014000-01460-flyer-sosm-orthobiological-repair-guideline-8_5x11.pdf`);
+that is the earlier edition, not a republish, so it does not justify a revert. In August
 2026 Mass General Brigham retired the MGH and Brigham and Women's PDF asset trees in
 a CMS migration (every `massgeneral.org/assets/**` and `brighamandwomens.org/assets/**`
 PDF began 301-ing to a generic marketing page), so 82 rows were repointed at their
