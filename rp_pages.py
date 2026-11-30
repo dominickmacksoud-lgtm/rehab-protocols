@@ -25,6 +25,23 @@ FACT_FIELDS = [
 ]
 
 
+def card_meta(record, limit=70):
+    """Card byline: authors, then publication date, within `limit` characters.
+
+    Only the author part is shortened, so a long author list cannot push the
+    date off the end of the card (it used to render "... PA-C · October…").
+    """
+    authors = rp_data.field(record, 'Surgeon(s) / Author(s)')
+    date = rp_data.field(record, 'Publication Date')
+    if not (authors and date):
+        return truncate(authors or date, limit)
+    sep = ' · '
+    budget = limit - len(date) - len(sep)
+    if budget < 20:  # unusually long date text: fall back to one cut
+        return truncate(authors + sep + date, limit)
+    return truncate(authors, budget) + sep + date
+
+
 def unique_words(record):
     fields = ['WB Status', 'Key Restrictions', 'Timeline / Phases', 'Notes']
     return len(' '.join(normalize(record.get(f)) for f in fields).split())
@@ -195,8 +212,6 @@ def generate(records, protocols, resolved=None, rekey=None):
         entries = []
         for i in ordered:
             org = normalize(records[i].get('Source Organization'))
-            bits = [b for b in (rp_data.field(records[i], 'Surgeon(s) / Author(s)'),
-                                rp_data.field(records[i], 'Publication Date')) if b]
             # Within a hub the topic is constant, so the org alone often repeats
             # (one institution publishing several graft variants). Append the
             # variant so sibling links and table rows are distinguishable.
@@ -211,7 +226,7 @@ def generate(records, protocols, resolved=None, rekey=None):
                 'name': rp_data.protocol_name(records[i]),
                 'org': org,
                 'label': truncate(label, 62),
-                'meta': truncate(' · '.join(bits), 70),
+                'meta': card_meta(records[i]),
             })
 
         hub_path = f'/protocols/{topic}/'
@@ -395,13 +410,11 @@ def generate(records, protocols, resolved=None, rekey=None):
         cards = []
         for i in idxs:
             org = normalize(records[i].get('Source Organization'))
-            bits = [b for b in (rp_data.field(records[i], 'Surgeon(s) / Author(s)'),
-                                rp_data.field(records[i], 'Publication Date')) if b]
             cards.append(protocol_card({
                 'path': paths[i][0],
                 'name': rp_data.protocol_name(records[i]),
                 'org': org,
-                'meta': truncate(' · '.join(bits), 70),
+                'meta': card_meta(records[i]),
             }))
         # The grid wrapper is part of the payload: the sentinels replaced the old
         # <div class="lp-grid">, so without it the cards would render unstyled.
