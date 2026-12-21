@@ -1,0 +1,10 @@
+#!/bin/sh
+# Git runs this before every commit in a clone where
+#   git config core.hooksPath .githooks
+# has been run once. The rules live in check_commit.py.
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+PY="$(command -v python3 || command -v python)" || {
+  echo "pre-commit: Python not found, so the repo guardrails cannot run." >&2
+  exit 1
+}
+exec "$PY" "$ROOT/.githooks/check_commit.py"

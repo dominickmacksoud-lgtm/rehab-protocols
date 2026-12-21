@@ -1,0 +1,31 @@
+name: Verify site data
+
+# Backstop for the local pre-commit hook (.githooks/). A commit made with
+# --no-verify, from a clone without the hook, or by any tool still gets checked
+# here. Runs the full rp_verify.py plus the skip-pages and missing-ledger checks.
+#
+# It cannot stop a push: master publishes the moment it is pushed. A red X here
+# means the live site may be broken. Fix it and push again.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Guardrail self-test
+        run: python .claude/hooks/guard.py --selftest
+      - name: Check site data
+        run: python .githooks/check_commit.py --ci

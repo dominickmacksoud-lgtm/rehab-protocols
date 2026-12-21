@@ -383,7 +383,36 @@ The commit check skips `--links` because that pass can take two minutes, so stil
 the full `python rp_verify.py` by hand after generating. The match is on command
 text, so a command that merely quotes a blocked pattern is also refused; put such
 text in a file instead. `python .claude/hooks/guard.py --selftest` checks the rules.
-The hooks only bind Claude sessions, not commits made by hand or by the workflows.
+These hooks only bind Claude sessions; the next section covers everyone else.
+
+### Guardrails for every committer
+
+Other tools (Gemini in Antigravity, a person at the terminal) never run the Claude
+hook, so the commit rules are repeated where every committer meets them:
+
+- **Git pre-commit hook**, `.githooks/pre-commit` → `.githooks/check_commit.py`. It
+  judges what is *staged* (`git diff --cached`): blocks deleting or renaming
+  `protocol-slugs.csv` / `generate-protocols.py`, a staged `--skip-pages`
+  `protocols.js`, and pipeline changes while `rp_verify.py --ledger --sitemap
+  --jsonld --pages` fails (about 2 seconds). Git only runs it after this has been
+  run once in the clone:
+
+  ```
+  git config core.hooksPath .githooks
+  ```
+
+  It shares its rule lists with `guard.py` (`PRECIOUS`, `WATCHED`,
+  `skip_pages_build`), so change them there.
+- **CI backstop**, `.github/workflows/verify.yml`, on every push to `master` and
+  every pull request: the guard self-test plus `check_commit.py --ci` (full
+  `rp_verify.py`). It catches `git commit --no-verify` and clones without the hook.
+  It cannot stop a push, since master publishes immediately; a red X means fix and
+  push again.
+
+Neither can tell a hand edit of the slug ledger from a generator run, or stop a
+delete before it is committed. `rp_verify.py --ledger` is the backstop for the
+first. `rp_verify.py --sitemap` also does not notice a protocol missing from
+`sitemap.xml` (found 2026-12-21).
 
 ## Usage tags (Popular, Trending, Most planned, New)
 
