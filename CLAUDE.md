@@ -448,7 +448,7 @@ used to live only in Claude's private memory are collected here.
   `guidelines-import.csv`, `--rekey`, the generators and the `/ingest-*` commands.
 - Any other agent stays read-only here (reviews and reports, no commits) unless
   the clone has the pre-commit hook switched on (see "Guardrails for every
-  committer" above, once that branch is merged).
+  committer" above).
 - One writer per branch at a time. Work on your own branch, `git pull` before
   starting, and commit or hand off before another agent takes over. The popularity
   workflow pushes to `master` every Monday.
