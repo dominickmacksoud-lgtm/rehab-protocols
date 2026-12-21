@@ -354,6 +354,45 @@ def _classify(opener, tracker, url, resp, body):
     return _result(status, resp.status_code, final, "; ".join(notes))
 
 
+# OpenSSL verify codes meaning "the server left an intermediate out of its chain":
+# 20 = unable to get local issuer certificate, 21 = unable to verify the first
+# certificate. Browsers repair this by fetching the intermediate themselves (AIA),
+# so visitors are unaffected. Every other verify failure (expired, wrong host,
+# self-signed) is a real fault and stays ERROR.
+INCOMPLETE_CHAIN_CODES = {20, 21}
+
+
+def _cert_error(exc):
+    """The SSLCertVerificationError behind a transport exception, or None."""
+    reason = getattr(exc, "reason", exc)
+    return reason if isinstance(reason, ssl.SSLCertVerificationError) else None
+
+
+def _check_incomplete_chain(url, verify_message):
+    """
+    Re-check a URL whose server sends an incomplete certificate chain.
+
+    The retry turns certificate verification off, which is safe for the same reason
+    as make_ssl_context's legacy renegotiation: unauthenticated GET/HEAD against
+    public documents, nothing sent, nothing acted on. It runs only after a
+    verification failure in INCOMPLETE_CHAIN_CODES. Everything else (status, PDF
+    bytes, redirects) is still classified normally, so a deleted file on such a
+    server still reads as BROKEN. A clean result becomes WARN, not OK, so the
+    server's misconfiguration stays visible without failing the run.
+    """
+    ctx = make_ssl_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    opener, tracker = make_opener(ctx)
+    r = check_url(opener, tracker, url)
+    note = (f"incomplete certificate chain ({verify_message}); browsers load it, "
+            f"content checked with verification off")
+    r["note"] = f"{note}; {r['note']}" if r["note"] else note
+    if r["status"] in (OK, REDIRECT_TEMP):
+        r["status"] = WARN
+    return r
+
+
 def check_url(opener, tracker, url):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -395,6 +434,12 @@ def check_url(opener, tracker, url):
             return _result(TIMEOUT_S, None, url,
                            f"timed out after {MAX_ATTEMPTS} attempts")
         except urllib.error.URLError as e:
+            cert = _cert_error(e)
+            if cert is not None:
+                # Deterministic: retrying with backoff cannot change the answer.
+                if cert.verify_code in INCOMPLETE_CHAIN_CODES:
+                    return _check_incomplete_chain(url, cert.verify_message)
+                return _result(ERROR, None, url, f"network error: {cert}")
             reason = str(getattr(e, "reason", e))
             if "timed out" in reason.lower():
                 if attempt < MAX_ATTEMPTS:
@@ -407,6 +452,11 @@ def check_url(opener, tracker, url):
                 continue
             return _result(ERROR, None, url, f"network error: {reason}")
         except (http.client.HTTPException, ssl.SSLError, OSError) as e:
+            cert = _cert_error(e)
+            if cert is not None:
+                if cert.verify_code in INCOMPLETE_CHAIN_CODES:
+                    return _check_incomplete_chain(url, cert.verify_message)
+                return _result(ERROR, None, url, f"{type(e).__name__}: {e}")
             if attempt < MAX_ATTEMPTS:
                 _backoff(attempt)
                 continue

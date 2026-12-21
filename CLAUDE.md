@@ -199,11 +199,17 @@ Statuses worth knowing:
   final URL (protocols need a rekey). A 302/307 (`REDIRECT_TEMP`) does not call for an edit.
 - **WARN** — 403 bot walls, rate limits, and download interstitials (e.g. PMC's
   "Preparing to download" page). Verify in a browser; usually fine. Does not fail the run.
+  Also servers that leave an intermediate out of their certificate chain
+  (hsc.unm.edu, 20 URLs): browsers fetch the missing cert, urllib cannot, so the
+  checker re-checks those URLs with verification off and reports a clean result as
+  WARN. Only that failure (OpenSSL codes 20/21) gets the retry; expired, mismatched
+  or self-signed certificates stay ERROR.
 
 After changing `check-links.py`, run `python test-check-links.py` — offline cases
 against a localhost server, ~2 seconds, no network. It pins the classification rules
 that are easy to break by accident (soft-404 vs. interstitial, HEAD-hostile fallback,
-mislabeled content types, permanent vs. temporary redirects).
+mislabeled content types, permanent vs. temporary redirects, and the
+incomplete-certificate-chain retry, which needs the `openssl` CLI and is skipped without it).
 
 To verify a single URL the way the checker does (curl can disagree):
 
@@ -246,6 +252,8 @@ Three things here are deliberate and should not be "cleaned up":
    httpx. Do not swap the transport without re-running a full check and comparing 403s.
 2. **Legacy TLS renegotiation is enabled.** lahey.org (33 URLs) runs an old TLS stack
    that OpenSSL 3 rejects outright, so it is not "bot-blocked".
+   Likewise the incomplete-chain retry above: it exists so a server's missing
+   intermediate is not reported as a dead link, and it still classifies the content.
 3. **No domain skip list.** Every URL gets checked. Use `--skip <domain>` for a
    temporary, explicit exemption instead of hardcoding one.
 

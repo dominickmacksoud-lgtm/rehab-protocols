@@ -17,10 +17,19 @@ matter most:
     wolf until people stop reading it.
   * headers are not evidence. Servers mislabel PDFs, and servers reject HEAD on
     URLs that GET perfectly well. Both are settled by looking at the actual bytes.
+
+The TLS cases also run on localhost, with throwaway certificates made by the
+openssl CLI (skipped with a notice if it is missing). A server that leaves its
+intermediate out of the chain, as hsc.unm.edu does, must read as WARN, and a file
+missing from it must still read as BROKEN; a self-signed server must stay ERROR.
 """
 
 import importlib.util
+import shutil
+import ssl
+import subprocess
 import sys
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -95,6 +104,85 @@ PACING = [
 ]
 
 
+# path on the incomplete-chain server -> (expected status, why this case exists)
+TLS_CASES = {
+    "/real.pdf":    (cl.WARN, "missing intermediate: browsers cope, so warn, never fail"),
+    "/missing.pdf": (cl.BROKEN, "verification-off retry must still catch a dead file"),
+}
+SELF_SIGNED_CASE = (cl.ERROR, "self-signed is a real fault, not a chain gap; stays ERROR")
+
+
+def _openssl(*args, cwd):
+    subprocess.run(["openssl", *args], cwd=cwd, check=True, capture_output=True)
+
+
+def make_certs(d):
+    """Root CA -> intermediate -> leaf, plus an unrelated self-signed leaf."""
+    ext = {
+        "ca.ext":   "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n"
+                    "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n",
+        "leaf.ext": "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
+                    "extendedKeyUsage=serverAuth\nsubjectAltName=IP:127.0.0.1\n"
+                    "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n",
+    }
+    for name, body in ext.items():
+        (d / name).write_text(body)
+    _openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+             "-subj", "/CN=Test Root", "-keyout", "root.key", "-out", "root.pem",
+             "-addext", "basicConstraints=critical,CA:TRUE",
+             "-addext", "keyUsage=critical,keyCertSign,cRLSign", cwd=d)
+    for name, signer, extfile in (("inter", "root", "ca.ext"), ("leaf", "inter", "leaf.ext")):
+        _openssl("req", "-new", "-newkey", "rsa:2048", "-nodes", "-subj", f"/CN=Test {name}",
+                 "-keyout", f"{name}.key", "-out", f"{name}.csr", cwd=d)
+        _openssl("x509", "-req", "-in", f"{name}.csr", "-CA", f"{signer}.pem",
+                 "-CAkey", f"{signer}.key", "-CAcreateserial", "-days", "2",
+                 "-extfile", extfile, "-out", f"{name}.pem", cwd=d)
+    _openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+             "-subj", "/CN=Self Signed", "-keyout", "self.key", "-out", "self.pem",
+             "-addext", "subjectAltName=IP:127.0.0.1", cwd=d)
+
+
+def https_server(certfile, keyfile):
+    """Serves ROUTES over TLS presenting only certfile, i.e. no intermediate."""
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    sctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    sctx.load_cert_chain(certfile, keyfile)
+    server.socket = sctx.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"https://127.0.0.1:{server.server_address[1]}"
+
+
+def run_tls_cases(report):
+    """Returns the number of cases run (0 if openssl is unavailable)."""
+    if not shutil.which("openssl"):
+        print("  SKIP  TLS cases: openssl CLI not found")
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        make_certs(d)
+        # Trust the test root, the way the system store trusts SSL.com's root.
+        ctx = cl.make_ssl_context()
+        ctx.load_verify_locations(str(d / "root.pem"))
+        opener, tracker = cl.make_opener(ctx)
+
+        server, base = https_server(d / "leaf.pem", d / "leaf.key")
+        try:
+            for path, (expected, why) in TLS_CASES.items():
+                report("tls" + path, expected,
+                       cl.check_url(opener, tracker, base + path)["status"], why)
+        finally:
+            server.shutdown()
+
+        server, base = https_server(d / "self.pem", d / "self.key")
+        try:
+            expected, why = SELF_SIGNED_CASE
+            report("tls-self-signed", expected,
+                   cl.check_url(opener, tracker, base + "/real.pdf")["status"], why)
+        finally:
+            server.shutdown()
+    return len(TLS_CASES) + 1
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -147,14 +235,16 @@ def main():
     print(f"\n  testing {TARGET.name} against {base}\n")
     failures = []
 
+    def report(name, expected, got, why):
+        ok = got == expected
+        if not ok:
+            failures.append((name, expected, got, why))
+        print(f"  {'PASS' if ok else 'FAIL'}  {name:<15} "
+              f"{got if ok else f'{expected} -> {got}':<28} {why}")
+
     try:
         for path, (expected, why) in CASES.items():
-            got = cl.check_url(opener, tracker, base + path)["status"]
-            ok = got == expected
-            if not ok:
-                failures.append((path, expected, got, why))
-            print(f"  {'PASS' if ok else 'FAIL'}  {path:<15} "
-                  f"{got if ok else f'{expected} -> {got}':<28} {why}")
+            report(path, expected, cl.check_url(opener, tracker, base + path)["status"], why)
         # Throttle-prone hosts get their own pause. Checked as a lookup
         # rather than by timing a request: what matters is that the table
         # is consulted at all and that host casing cannot defeat it.
@@ -168,7 +258,9 @@ def main():
     finally:
         server.shutdown()
 
-    total = len(CASES) + len(PACING)
+    tls_run = run_tls_cases(report)
+
+    total = len(CASES) + len(PACING) + tls_run
     print(f"\n  {total - len(failures)}/{total} passed\n")
     for path, expected, got, why in failures:
         print(f"  {path} expected {expected}, got {got}\n      {why}")
