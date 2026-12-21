@@ -61,6 +61,12 @@ GIT_COMMIT = re.compile(r'\bgit\b(?:\s+-c\s+\S+)*\s+commit\b')
 
 VERIFY_TIMEOUT = 100
 
+# Path prefixes whose change means the commit could carry generated output or its
+# inputs, so rp_verify.py must pass. Shared with .githooks/check_commit.py.
+WATCHED = ('protocols-import.csv', 'protocols.js', 'protocol-slugs.csv', 'sitemap.xml',
+           'topics.csv', 'protocol-variants.csv', 'cpg_pairings.csv', 'protocols/',
+           'templates/', 'rp_', 'generate-protocols.py')
+
 
 def rel_to_root(path):
     """Repo-relative posix path, or None when the path is outside this repo."""
@@ -101,12 +107,16 @@ def targets_this_repo(command, cwd):
         return False
 
 
-def skip_pages_build():
-    """True when protocols.js has entries without a page path (a --skip-pages run)."""
-    try:
-        text = (ROOT / 'protocols.js').read_text(encoding='utf-8')
-    except OSError:
-        return False
+def skip_pages_build(text=None):
+    """True when protocols.js has entries without a page path (a --skip-pages run).
+
+    Reads the working copy unless the caller passes the text (the commit hook
+    passes the staged copy)."""
+    if text is None:
+        try:
+            text = (ROOT / 'protocols.js').read_text(encoding='utf-8')
+        except OSError:
+            return False
     entries = text.count('{"url":')
     return entries > 0 and text.count('"path":"/protocols/') < entries
 
@@ -118,12 +128,9 @@ def pipeline_touched():
                              capture_output=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
         return False
-    watched = ('protocols-import.csv', 'protocols.js', 'protocol-slugs.csv', 'sitemap.xml',
-               'topics.csv', 'protocol-variants.csv', 'cpg_pairings.csv', 'protocols/',
-               'templates/', 'rp_', 'generate-protocols.py')
     for line in out.splitlines():
         path = line[3:].strip().strip('"')
-        if path.startswith(watched):
+        if path.startswith(WATCHED):
             return True
     return False
 
