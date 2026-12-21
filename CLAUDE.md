@@ -407,6 +407,49 @@ and hides any button whose tag has no protocols yet.
   drifts as protocols age out; the weekly workflow run is what keeps it current.
 - `python ga-popularity.py --selftest` exercises the path parsing offline.
 
+## Working rules for every agent
+
+Two AI agents work in this repo: Claude Code (primary builder) and Gemini in
+Antigravity (reviews, visual QA, small spikes). This file is the one set of
+instructions for both; do not start a separate memory or rules file. Rules that
+used to live only in Claude's private memory are collected here.
+
+**Who may write what.**
+- Only Claude writes to the data pipeline: `protocols-import.csv`,
+  `guidelines-import.csv`, `--rekey`, the generators and the `/ingest-*` commands.
+- Any other agent stays read-only here (reviews and reports, no commits) unless
+  the clone has the pre-commit hook switched on (see "Guardrails for every
+  committer" above, once that branch is merged).
+- One writer per branch at a time. Work on your own branch, `git pull` before
+  starting, and commit or hand off before another agent takes over. The popularity
+  workflow pushes to `master` every Monday.
+- Never put private material here (memory files, credentials, patient data, notes
+  about the Pro app). This repository is public.
+
+**Copy.** No em dashes in anything a visitor reads: page text, Notes, meta
+descriptions, empty states, hints. Use a period or a comma. Exceptions: an em dash
+standing in for a missing value, and the existing `[Archived copy — ...]` suffix on
+older Wayback rows (approved; do not "fix" it). Code comments, commits and internal
+docs are not covered.
+
+**CSS custom properties.** When swapping hex colors for `var(--x)`, never
+replace-all over a file that also defines those properties in `:root`. The
+definitions become `--x: var(--x)`, a circular reference that strips every color
+from the site (this broke the live site on 2026-05-10). Write the `:root` block,
+replace the rest, then confirm `:root` still holds literal hex values.
+
+**Design changes.** A full redesign was built and rejected in 2026-11. Do not
+restyle the site unprompted. If a redesign comes up, ask what the owner likes and
+dislikes first, then offer two or three small contrasting directions rather than
+one finished design. Visual QA reports differences; it does not fix them.
+
+**Working with the owner.** The owner is not a terminal user. When a step needs
+them, say how to open the terminal (VS Code menu: Terminal, New Terminal), give one
+command per numbered step with the output to expect, say when no output means
+success, and restate a corrected command in full. When the owner pastes protocol
+URLs, do the whole job (see Ingestion); never ask them to run a preprocessing
+script first. Don't ask before fetching a URL they pasted.
+
 ## Session Handoff
 
 When asked to "wrap up" or "finish", follow `.claude/commands/handoff.md`
