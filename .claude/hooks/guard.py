@@ -85,15 +85,23 @@ def check_edit(tool_input):
 
 
 def targets_this_repo(command, cwd):
-    """False when the command plainly runs git somewhere else."""
-    if re.search(r'\bgit\s+-C\b', command):
-        return False
+    """False when the command plainly runs git somewhere else.
+
+    Follows `cd`/`Set-Location`/`pushd`, then a `git -C <dir>` (resolved from wherever
+    the cd left off), so `git -C ../my-pt-website commit` still counts as this repo.
+    """
+    def step(where, target):
+        target = target.strip('"\'')
+        target = re.sub(r'^/([a-zA-Z])/', r'\1:/', target)   # /c/Users -> c:/Users
+        target = os.path.expanduser(target)
+        return Path(target) if Path(target).is_absolute() else where / target
+
     where = Path(cwd) if cwd else ROOT
     for m in re.finditer(r'(?:^|[;&|]\s*)(?:cd|Set-Location|pushd)\s+("[^"]+"|\'[^\']+\'|\S+)',
                          command):
-        target = m.group(1).strip('"\'')
-        target = re.sub(r'^/([a-zA-Z])/', r'\1:/', target)   # /c/Users -> c:/Users
-        where = Path(target) if Path(target).is_absolute() else where / target
+        where = step(where, m.group(1))
+    for m in re.finditer(r'\bgit\s+-C\s+("[^"]+"|\'[^\']+\'|\S+)', command):
+        where = step(where, m.group(1))
     try:
         where.resolve().relative_to(ROOT)
         return True
@@ -201,6 +209,12 @@ def selftest():
         (targets_this_repo('git commit -m x', str(ROOT)), True),
         (targets_this_repo('cd ../elsewhere && git commit -m x', str(ROOT)), False),
         (targets_this_repo('git -C ../elsewhere commit -m x', str(ROOT)), False),
+        (targets_this_repo('git -C . commit -m x', str(ROOT)), True),
+        (targets_this_repo('git -C %s commit -m x' % ROOT, str(ROOT.parent)), True),
+        (targets_this_repo('git -C "%s" commit -m x' % ROOT, '/'), True),
+        (targets_this_repo('git -C %s commit -m x' % ROOT.name, str(ROOT.parent)), True),
+        (targets_this_repo('cd .. && git -C %s commit -m x' % ROOT.name, str(ROOT)), True),
+        (targets_this_repo('git -C .. commit -m x', str(ROOT)), False),
         (targets_this_repo('git commit -m x', str(ROOT.parent)), False),
     ]
     bad = [i for i, (got, want) in enumerate(cases) if got != want]
