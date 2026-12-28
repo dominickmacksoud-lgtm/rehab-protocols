@@ -23,7 +23,7 @@
     { key: 'often', label: 'How often', hint: 'e.g., Once a day', max: 40 }
   ];
 
-  var slots = [];        // { ex, sets, reps, hold, often, note }
+  var slots = [];        // { ex, sets, reps, hold, often, extraName, extraValue, note }
   var clinic = '';
   var target = 0;        // the slot the picker fills
   var region = 'All';
@@ -103,12 +103,24 @@
           (f.numeric ? ' inputmode="numeric"' : '') + ' placeholder="' + f.hint + '" data-i="' + i +
           '" data-key="' + f.key + '" value="' + esc(slot[f.key]) + '" /></div>';
       }).join('') + '</div>' +
+      '<div class="hep-extra" role="group" aria-label="Another setting (optional)">' +
+        extraHtml('extraName', 'Other, such as time or distance', 'e.g., Distance', 24, slot, i) +
+        extraHtml('extraValue', 'Amount', 'e.g., 20 feet', 40, slot, i) +
+      '</div>' +
       '<p class="hep-text">' + esc(e.description) + '</p>' +
       '<div class="hep-field"><label for="hep-note-' + i + '">Your note to the patient (optional)</label>' +
         '<textarea id="hep-note-' + i + '" rows="2" maxlength="240" placeholder="Please leave out patient names." data-i="' + i +
         '" data-key="note">' + esc(slot.note) + '</textarea></div>' +
       '<p class="hep-blank">Anything you leave blank does not print.</p>' +
     '</section>';
+  }
+
+  // One setting the therapist names, such as Distance: 20 feet.
+  function extraHtml(key, label, hint, max, slot, i) {
+    var id = 'hep-' + key + '-' + i;
+    return '<div class="hep-field"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '" type="text" autocomplete="off" maxlength="' + max + '" placeholder="' + hint +
+      '" data-i="' + i + '" data-key="' + key + '" value="' + esc(slot[key]) + '" /></div>';
   }
 
   function emptyHtml(i) {
@@ -142,6 +154,10 @@
       var doses = FIELDS.filter(function (f) { return slot[f.key].trim(); }).map(function (f) {
         return '<div><dt>' + (f.print || f.label) + '</dt><dd>' + esc(printValue(f.key, slot[f.key].trim())) + '</dd></div>';
       }).join('');
+      // A name with no amount says nothing, so only a filled amount prints.
+      if (slot.extraValue.trim()) {
+        doses += '<div><dt>' + esc(slot.extraName.trim() || 'Amount') + '</dt><dd>' + esc(slot.extraValue.trim()) + '</dd></div>';
+      }
       return '<article class="ho-page">' +
         (clinic.trim() ? '<p class="ho-clinic">' + esc(clinic.trim()) + '</p>' : '') +
         '<p class="ho-top"><span>Home exercise program</span><span>Exercise ' + (i + 1) + ' of ' + slots.length + '</span></p>' +
@@ -217,7 +233,7 @@
   function add(id) {
     // A changed exercise starts blank: the old dosing and note were written for
     // a different movement.
-    slots[target] = { ex: byId(id), sets: '', reps: '', hold: '', often: '', note: '' };
+    slots[target] = { ex: byId(id), sets: '', reps: '', hold: '', often: '', extraName: '', extraValue: '', note: '' };
     if ($('hep-detail').open) $('hep-detail').close();
     $('hep-picker').close();
     render();
