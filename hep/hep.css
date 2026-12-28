@@ -145,6 +145,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .hep-card .btn { margin: 0 0.8rem 0.8rem; }
 .hep-card-open:focus-visible { outline-offset: -3px !important; }
 .hep-none { grid-column: 1 / -1; padding: 3rem 1rem; text-align: center; }
+.hep-none p { margin: 0 0 0.75rem; }
+.hep-none a { color: var(--color-primary); font-weight: 600; }
 
 .hep-detail { width: min(760px, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 1.5rem; border-radius: 12px; }
 .hep-detail h2 { margin: 0 0 1rem; font-size: 1.4rem; line-height: 1.25; }

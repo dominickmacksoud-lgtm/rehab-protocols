@@ -169,7 +169,8 @@
     var list = EXERCISES.filter(function (e) {
       return (region === 'All' || e.regions.indexOf(region) >= 0) && matches(e, query);
     });
-    $('hep-found').textContent = list.length === 1 ? '1 exercise' : list.length + ' exercises';
+    $('hep-found').textContent = (list.length === 1 ? '1 exercise' : list.length + ' exercises') +
+      (list.length === EXERCISES.length ? '. New ones added regularly.' : '');
     $('hep-grid').scrollTop = 0;
     $('hep-grid').innerHTML = list.length ? list.map(function (e) {
       var name = esc(e.name);
@@ -185,6 +186,7 @@
       '</article>';
     }).join('') :
       '<div class="hep-none"><p>No exercises match your search.</p>' +
+      '<p>We\'re still adding exercises. <a href="/contact/" target="_blank" rel="noopener">Tell us what you need<span class="sr-only"> (opens in a new tab)</span></a>.</p>' +
       '<button type="button" class="btn btn-outline" data-reset>Show all exercises</button></div>';
   }
   function openPicker(i) {
