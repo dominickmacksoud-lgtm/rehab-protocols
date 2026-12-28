@@ -11,31 +11,26 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HEP Builder | Rehab Protocols</title>
-  <meta name="description" content="A home exercise program builder for physical therapists — coming soon to Rehab Protocols Pro. Build from a clinical exercise library and send print-ready handouts." />
+  <title>Free HEP Builder for Physical Therapists | Rehab Protocols</title>
+  <meta name="description" content="Build a home exercise program and print it, free. Pick up to 3 exercises with photos, add sets, reps and notes, and print a clear handout. No account needed." />
   <link rel="canonical" href="https://rehabprotocols.com/hep/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rehabprotocols.com/hep/" />
-  <meta property="og:title" content="HEP Builder | Rehab Protocols" />
-  <meta property="og:description" content="A home exercise program builder for physical therapists — coming soon to Rehab Protocols Pro." />
+  <meta property="og:title" content="Free HEP Builder for Physical Therapists | Rehab Protocols" />
+  <meta property="og:description" content="Build a home exercise program and print it, free. Pick up to 3 exercises with photos, add sets, reps and notes, and print a clear handout. No account needed." />
   <meta property="og:image" content="https://rehabprotocols.com/og-image.png" />
   <meta property="og:site_name" content="Rehab Protocols" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="HEP Builder | Rehab Protocols" />
-  <meta name="twitter:description" content="A home exercise program builder for physical therapists — coming soon to Rehab Protocols Pro." />
+  <meta name="twitter:title" content="Free HEP Builder for Physical Therapists | Rehab Protocols" />
+  <meta name="twitter:description" content="Build a home exercise program and print it, free. Pick up to 3 exercises with photos, add sets, reps and notes, and print a clear handout. No account needed." />
   <meta name="twitter:image" content="https://rehabprotocols.com/og-image.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="stylesheet" href="../styles.css" />
   <script>(function(){var s=localStorage.getItem('rp_theme'),d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s===null&&d))document.documentElement.setAttribute('data-theme','dark');})();</script>
-  <style>
-    .scaffold-page { padding: 0 0 4rem; }
-    .page-back { display: inline-block; margin: 1.5rem 0 0; color: var(--color-primary); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .page-back:hover { color: var(--color-secondary); }
-    .part-of-pro { text-align: center; margin: 2rem 0 0; color: var(--color-muted); font-size: 0.95rem; }
-  </style>
+  <link rel="stylesheet" href="hep.css" />
 </head>
 <body>
   <header class="site-header">
@@ -48,7 +43,7 @@
         <a href="/" class="site-nav-link">Protocols</a>
         <a href="/guidelines/" class="site-nav-link">Guidelines</a>
         <a href="/treatment-planner/" class="site-nav-link">Treatment Planner</a>
-        <a href="/hep/" class="site-nav-link active">HEP Builder <span class="nav-badge-pro">Soon</span></a>
+        <a href="/hep/" class="site-nav-link active">HEP Builder</a>
         <a href="/pricing/" class="site-nav-link">Pricing</a>
         <a href="/pricing/#waitlist" class="site-nav-link btn-nav-cta">Join Waitlist</a>
         <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">
@@ -60,35 +55,31 @@
     </div>
   </header>
 
-  <main>
-    <div class="container scaffold-page">
-      <a href="/" class="page-back">← Back to Rehab Protocols</a>
+  <main class="hep">
+    <div class="hep-intro">
+      <h1>Free HEP Builder</h1>
+      <p>Pick up to 3 exercises, add your dosing, and print a clear handout for your patient.</p>
+      <p class="hep-privacy">Nothing you type is saved or sent anywhere. Refreshing this page clears your program.</p>
+    </div>
 
-      <div class="page-hero">
-        <h1>HEP Builder <span class="badge-pro">Coming soon</span></h1>
-        <p>Build home exercise programs in minutes — search a clinical exercise library, set your dosing, and hand your patient a clean, print-ready program. Coming soon as part of Rehab Protocols Pro.</p>
+    <div class="hep-bar">
+      <div class="hep-bar-inner">
+        <span class="hep-count" id="hep-count" role="status">0 of 3 exercises</span>
+        <button type="button" class="btn btn-primary" id="hep-print" disabled>Print handout</button>
+      </div>
+    </div>
+
+    <div class="hep-pages">
+      <div class="hep-clinic">
+        <label for="hep-clinic">Clinic name (optional)</label>
+        <input id="hep-clinic" type="text" maxlength="60" autocomplete="off" aria-describedby="hep-clinic-hint" />
+        <span id="hep-clinic-hint">Prints at the top of each page.</span>
       </div>
 
-      <ul class="feature-list">
-        <li><strong>A real exercise library.</strong> Search by body region and category, then add exercises to a program with a click.</li>
-        <li><strong>Your dosing, your defaults.</strong> Set sets, reps, hold, and frequency — and save the defaults you reach for every day.</li>
-        <li><strong>Print-ready handouts.</strong> Generate a clean, patient-friendly program your patient can actually follow at home.</li>
-        <li><strong>Templates that travel.</strong> Save common programs and reuse them across patients.</li>
-      </ul>
+      <noscript><p class="hep-limit">The HEP Builder needs JavaScript. Please turn it on in your browser and reload the page.</p></noscript>
+      <div id="hep-slots"></div>
 
-      <p class="part-of-pro">Part of <a href="/pricing/">Rehab Protocols Pro</a>.</p>
-
-      <section class="waitlist" id="waitlist">
-        <h2>Join the waitlist</h2>
-        <p>We'll email you the moment the HEP Builder is ready.</p>
-        <form class="waitlist-form" action="https://formspree.io/f/xqeonooe" method="POST">
-          <input type="hidden" name="interest" value="HEP Builder" />
-          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <input type="email" name="email" placeholder="you@clinic.com" required aria-label="Email address" />
-          <button type="submit" class="btn btn-primary">Notify me</button>
-        </form>
-        <p class="waitlist-fineprint">No spam. We'll only email you about Pro.</p>
-      </section>
+      <p class="hep-limit" id="hep-limit" hidden>Free programs hold up to 3 exercises. Need more? <a href="/pricing/#waitlist">Join the Pro waitlist</a>.</p>
     </div>
   </main>
 
@@ -101,7 +92,7 @@
             <li><a href="/">Protocols</a></li>
             <li><a href="/guidelines/">Guidelines</a></li>
             <li><a href="/treatment-planner/">Treatment Planner</a></li>
-            <li><a href="/hep/">HEP Builder <span class="footer-soon">Soon</span></a></li>
+            <li><a href="/hep/">HEP Builder</a></li>
             <li><a href="/pricing/">Pricing</a></li>
           </ul>
         </div>
@@ -140,6 +131,32 @@
     </div>
   </footer>
 
+  <dialog class="hep-picker" id="hep-picker" aria-labelledby="hep-picker-title">
+    <div class="hep-picker-head">
+      <div class="hep-picker-top">
+        <h2 id="hep-picker-title">Choose an exercise</h2>
+        <button type="button" class="hep-btn" data-close>Close</button>
+      </div>
+      <label for="hep-search" class="sr-only">Search exercises</label>
+      <input id="hep-search" type="search" placeholder="Search by name, such as bridge" autocomplete="off" />
+      <div class="hep-regions" id="hep-regions" role="group" aria-label="Filter by body region"></div>
+      <p class="hep-found" id="hep-found" role="status"></p>
+    </div>
+    <div class="hep-grid" id="hep-grid"></div>
+  </dialog>
+
+  <dialog class="hep-detail" id="hep-detail" aria-labelledby="hep-detail-title">
+    <h2 id="hep-detail-title"></h2>
+    <div id="hep-detail-photos"></div>
+    <p id="hep-detail-text"></p>
+    <div class="hep-detail-foot">
+      <button type="button" class="hep-btn" data-close>Back</button>
+      <button type="button" class="btn btn-primary" id="hep-detail-add">Add</button>
+    </div>
+  </dialog>
+
+  <div id="hep-handout"></div>
+
   <script>
     function toggleTheme() {
       const html = document.documentElement;
@@ -148,5 +165,7 @@
       localStorage.setItem('rp_theme', isDark ? 'light' : 'dark');
     }
   </script>
+  <script src="exercises.js"></script>
+  <script src="hep.js"></script>
 </body>
 </html>

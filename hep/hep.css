@@ -1,0 +1,201 @@
+/* Free HEP Builder. Colors, buttons and filter pills come from ../styles.css. */
+
+/* ── Page ──────────────────────────────────────────────────────────────── */
+.hep { padding-bottom: 3rem; }
+.hep-intro, .hep-pages, .hep-bar-inner { width: min(820px, calc(100% - 2rem)); margin: 0 auto; }
+.hep-intro { padding: 2rem 0 1.25rem; }
+.hep-intro h1 { margin: 0 0 0.35rem; font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.2; }
+.hep-intro p { margin: 0; color: var(--color-text); }
+.hep-intro .hep-privacy { margin-top: 0.35rem; font-size: 0.9rem; color: var(--color-muted); }
+
+.hep-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+.hep-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; }
+.hep-count { font-weight: 600; }
+.hep .btn, .hep-picker .btn, .hep-detail .btn { min-height: 44px; justify-content: center; }
+.hep .btn:disabled, .hep-picker .btn:disabled, .hep-detail .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hep-pages { padding-top: 1.25rem; }
+.hep-clinic { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-bottom: 1.25rem; }
+.hep-clinic label { font-weight: 600; font-size: 0.92rem; }
+.hep-clinic input { flex: 1 1 240px; }
+.hep-clinic span { font-size: 0.85rem; color: var(--color-muted); }
+
+.hep input, .hep textarea, .hep-picker input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8497a5;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  font: inherit;
+  font-size: 1rem; /* under 16px, iPhones zoom in on focus */
+}
+.hep textarea { display: block; resize: vertical; }
+.hep input::placeholder, .hep textarea::placeholder, .hep-picker input::placeholder { color: var(--color-muted); opacity: 1; }
+.hep :is(input, textarea, button):focus-visible,
+:is(.hep-picker, .hep-detail) :is(input, button):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+/* One sheet of the handout */
+.hep-page {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 2rem 1.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  box-shadow: 0 6px 22px rgba(26,58,92,0.10);
+  scroll-margin-top: 80px;
+}
+.hep-page-empty {
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  background: transparent;
+  border: 2px dashed #a9bac5;
+  box-shadow: none;
+}
+.hep-page-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.hep-kicker { font-size: 0.88rem; color: var(--color-muted); }
+.hep-tools { display: flex; gap: 0.4rem; }
+.hep-page h2 { margin: 0.9rem 0 1rem; font-size: 1.65rem; line-height: 1.2; }
+.hep-page h2:focus { outline: none; }
+.hep-text { margin: 1.1rem 0; color: var(--color-text); }
+.hep-blank { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--color-muted); }
+
+.hep-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hep-btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+.hep-btn-danger:hover:not(:disabled) { border-color: #c53030; color: #c53030; }
+[data-theme="dark"] .hep-btn-danger:hover:not(:disabled) { border-color: #fc8181; color: #fc8181; }
+.hep-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.hep-dosing { display: grid; grid-template-columns: 1fr 1fr 1fr 1.9fr; gap: 0.75rem; margin-top: 1.1rem; }
+.hep-field label { display: block; margin-bottom: 0.25rem; font-size: 0.88rem; font-weight: 600; }
+
+.hep-limit {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-note-border);
+  border-radius: var(--radius);
+  background: var(--color-note-bg);
+  color: var(--color-note-text);
+  text-align: center;
+}
+.hep-limit a { color: inherit; font-weight: 700; }
+
+/* Photos always show whole: never crop a head or a foot off an exercise. */
+.hep-photos { display: grid; gap: 0.9rem; }
+.hep-photos-1 { grid-template-columns: minmax(0, 28rem); justify-content: center; }
+.hep-photos-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hep-photos-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hep-photos figure { margin: 0; }
+.hep-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--color-border); border-radius: 4px; }
+.hep-photos figcaption { margin-top: 0.35rem; text-align: center; font-weight: 600; font-size: 0.92rem; }
+
+/* ── Picker ────────────────────────────────────────────────────────────── */
+.hep-picker, .hep-detail { padding: 0; border: 0; background: var(--color-surface); color: var(--color-secondary); }
+.hep-picker::backdrop, .hep-detail::backdrop { background: rgba(15,23,42,0.6); }
+body:has(dialog[open]) { overflow: hidden; }
+
+.hep-picker { width: min(860px, 100%); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; }
+.hep-picker[open] { display: flex; flex-direction: column; }
+.hep-picker-head { padding: 1rem 1.25rem 0.6rem; border-bottom: 1px solid var(--color-border); }
+.hep-picker-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.hep-picker-top h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.hep-regions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.hep-regions .filter-btn { min-height: 40px; padding-inline: 0.9rem; }
+[data-theme="dark"] .hep-regions .filter-btn.active { background: var(--color-primary); color: var(--color-on-primary); }
+.hep-found { margin: 0.6rem 0 0; font-size: 0.88rem; color: var(--color-muted); }
+
+.hep-grid {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-auto-rows: max-content; /* or the browser squashes 84 cards into view */
+  align-content: start;
+  gap: 1rem;
+  padding: 1rem 1.25rem 2rem;
+}
+.hep-card { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+.hep-card-open { flex: 1; display: block; padding: 0 0 0.5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hep-card-open img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
+.hep-card-open span { display: block; padding: 0 0.8rem; }
+.hep-card-name { margin-top: 0.6rem; font-weight: 600; line-height: 1.3; }
+.hep-card-open:hover .hep-card-name { color: var(--color-primary); text-decoration: underline; }
+.hep-card-region { margin-top: 0.15rem; font-size: 0.85rem; color: var(--color-muted); }
+.hep-card .btn { margin: 0 0.8rem 0.8rem; }
+.hep-card-open:focus-visible { outline-offset: -3px !important; }
+.hep-none { grid-column: 1 / -1; padding: 3rem 1rem; text-align: center; }
+
+.hep-detail { width: min(760px, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 1.5rem; border-radius: 12px; }
+.hep-detail h2 { margin: 0 0 1rem; font-size: 1.4rem; line-height: 1.25; }
+.hep-detail > p { color: var(--color-text); }
+.hep-detail-foot { display: flex; justify-content: flex-end; gap: 0.6rem; }
+
+@media (max-width: 640px) {
+  .hep-page { padding: 1rem 1rem 1.25rem; }
+  .hep-page-empty { min-height: 120px; }
+  .hep-page-top { flex-direction: column; align-items: flex-start; }
+  .hep-dosing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hep-field-often { grid-column: 1 / -1; }
+  .hep-photos { gap: 0.6rem; }
+  .hep-photos-3 { grid-template-columns: minmax(0, 1fr); }
+  .hep-picker-head { padding: 0.75rem 1rem 0.5rem; }
+  .hep-regions { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding: 3px 1rem; }
+  .hep-regions .filter-btn { flex: none; }
+  .hep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; padding: 0.8rem 1rem 2rem; }
+  .hep-card .btn { margin: 0 0.6rem 0.6rem; }
+  .hep-card-open span { padding: 0 0.6rem; }
+  .hep-card-name { font-size: 0.93rem; }
+}
+
+/* ── Printed handout: US Letter, one exercise per page, black and white ── */
+#hep-handout { display: none; }
+@media print {
+  @page { size: letter portrait; margin: 0.5in 0.65in; }
+  :root, [data-theme="dark"] { color-scheme: light; background: #fff; }
+  body { display: block; min-height: 0; background: #fff; color: #000; }
+  body > :not(#hep-handout) { display: none !important; }
+  #hep-handout { display: block; padding: 0 1pt; font-size: 13pt; line-height: 1.4; }
+  #hep-handout * { color: #000; }
+  /* Shorter than the sheet, so a printer with wide margins adds no blank page. */
+  .ho-page { display: flex; flex-direction: column; min-height: 9.3in; break-inside: avoid; break-after: page; }
+  .ho-page:last-child { break-after: auto; }
+  .ho-page p { margin: 0; }
+  .ho-page .ho-clinic { margin-bottom: 3pt; font-size: 14pt; font-weight: 700; }
+  .ho-page .ho-top { display: flex; justify-content: space-between; padding-bottom: 5pt; border-bottom: 1.5pt solid #000; font-size: 11pt; }
+  .ho-page h1 { margin: 12pt 0; font-size: 23pt; line-height: 1.15; }
+  .ho-page .hep-photos { gap: 12pt; }
+  .ho-page .hep-photos-1 { grid-template-columns: 4.2in; }
+  .ho-page .hep-photos-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9pt; }
+  .ho-page .hep-photos img { border: 1pt solid #000; border-radius: 0; }
+  .ho-page .hep-photos figcaption { margin-top: 3pt; font-size: 12.5pt; font-weight: 700; }
+  .ho-dosing { display: flex; margin: 13pt 0 0; border: 1.25pt solid #000; }
+  .ho-dosing div { flex: 1 1 auto; padding: 6pt 9pt; border-left: 1pt solid #000; }
+  .ho-dosing div:first-child { border-left: 0; }
+  .ho-dosing dt { font-size: 10.5pt; }
+  .ho-dosing dd { margin: 0; font-size: 15pt; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .ho-page .ho-text { margin-top: 13pt; }
+  .ho-note { margin-top: 12pt; padding: 7pt 10pt; border: 1pt solid #000; overflow-wrap: anywhere; }
+  .ho-note p { white-space: pre-line; }
+  .ho-page .ho-foot { margin-top: auto; padding-top: 10pt; font-size: 10pt; text-align: right; }
+}
