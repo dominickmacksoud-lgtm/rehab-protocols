@@ -49,7 +49,14 @@
         <a href="/" class="site-nav-link active">Protocols</a>
         <a href="/guidelines/" class="site-nav-link">Guidelines</a>
         <a href="/treatment-planner/" class="site-nav-link">Treatment Planner</a>
-        <a href="/hep/" class="site-nav-link">HEP Builder</a>
+        <a href="/hep/" class="site-nav-link" id="hep-tab">HEP Builder</a>
+        <div class="hep-callout" id="hep-callout" hidden>
+          <span class="hep-callout-arrow" aria-hidden="true"></span>
+          <div class="hep-callout-box">
+            <a href="/hep/" id="hep-callout-link"><strong>New and free:</strong> print a home exercise program. <span class="hep-callout-try">Try it</span></a>
+            <button type="button" id="hep-callout-close" aria-label="Close this message">&times;</button>
+          </div>
+        </div>
         <a href="/pricing/" class="site-nav-link">Pricing</a>
         <a href="/pricing/#waitlist" class="site-nav-link btn-nav-cta">Join Waitlist</a>
         <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">
@@ -60,6 +67,44 @@
       </nav>
     </div>
   </header>
+  <!-- Points at the HEP Builder tab until the visitor opens the builder or closes
+       the message. Runs here, before first paint, so the page does not jump. -->
+  <script>
+    (function () {
+      var KEY = 'rp_hep_callout';
+      var callout = document.getElementById('hep-callout');
+      var tab = document.getElementById('hep-tab');
+      try { if (localStorage.getItem(KEY)) return; } catch (e) { /* storage blocked: show it */ }
+      function place() {
+        var row = callout.getBoundingClientRect();
+        var t = tab.getBoundingClientRect();
+        var x = t.left + t.width / 2 - row.left;
+        var box = callout.querySelector('.hep-callout-box');
+        callout.style.setProperty('--arrow-x', x + 'px');
+        box.style.marginLeft = Math.max(0, Math.min(x - box.offsetWidth / 2, row.width - box.offsetWidth)) + 'px';
+      }
+      function finish() {
+        try { localStorage.setItem(KEY, 'done'); } catch (e) { /* nothing to remember it with */ }
+        callout.hidden = true;
+        tab.classList.remove('hep-tab-new');
+      }
+      callout.hidden = false;
+      tab.classList.add('hep-tab-new');
+      place();
+      window.addEventListener('resize', place);
+      window.addEventListener('load', place);
+      document.getElementById('hep-callout-close').addEventListener('click', function () {
+        finish();
+        tab.focus({ preventScroll: true });
+      });
+      document.addEventListener('click', function (event) {
+        var link = event.target.closest('a[href="/hep/"]');
+        if (!link) return;
+        if (link.id === 'hep-callout-link') gtag('event', 'hep_callout_click');
+        finish();
+      });
+    })();
+  </script>
 
   <div class="clinical-banner">
     <div class="container"><strong>Clinical Reference Only:</strong> Protocols are cataloged from third-party sources and provided for reference only. Treating clinicians must verify current accuracy and follow the operative report and surgeon's specific instructions.</div>

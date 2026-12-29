@@ -1613,3 +1613,60 @@ body[data-tp-dirty="true"] .tp-held-notice { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .tp-page * { transition: none !important; }
 }
+
+/* ── Home page: message pointing at the HEP Builder tab ──────────────────────
+   A full-width row inside the nav. Wide screens put it under all the tabs; once
+   the tabs can wrap, it sits right under the row that holds the HEP tab. */
+.site-nav:has(.hep-callout:not([hidden])) { flex-wrap: wrap; }
+.hep-callout { order: 1; flex: 0 0 100%; min-width: 0; padding-top: 1.5rem; position: relative; }
+.hep-callout[hidden] { display: none; }
+.hep-callout-arrow {
+  position: absolute;
+  top: 0.1rem;
+  left: var(--arrow-x, 50%);
+  width: 1.5rem;
+  height: 1.45rem;
+  margin-left: -0.75rem;
+  background: #fff;
+  clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%);
+  animation: hep-point 0.9s ease-in-out 0.6s 4;
+}
+.hep-callout-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a3a5c;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.hep-callout-box a { padding: 0.6rem 0.25rem 0.6rem 1rem; color: inherit; text-decoration: none; }
+.hep-callout-try { color: #17635a; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.hep-callout-box button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.hep-callout-box a:focus-visible,
+.hep-callout-box button:focus-visible { outline: 2px solid #17635a; outline-offset: -3px; border-radius: 12px; }
+.site-header .site-nav-link.hep-tab-new { color: #fff; border-color: #fff; animation: hep-ring 0.9s ease-out 0.6s 4; }
+/* About 4 seconds in all, then still: motion past 5 seconds needs a pause button. */
+@keyframes hep-point { 50% { transform: translateY(-0.45rem); } }
+@keyframes hep-ring {
+  from { box-shadow: 0 0 0 0 rgba(255,255,255,0.55); }
+  to   { box-shadow: 0 0 0 0.7rem rgba(255,255,255,0); }
+}
+@media (max-width: 900px) { .hep-callout { order: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hep-callout-arrow, .site-header .site-nav-link.hep-tab-new { animation: none; }
+}

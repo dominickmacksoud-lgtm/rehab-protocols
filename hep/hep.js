@@ -93,8 +93,7 @@
         '<span class="hep-kicker">Page ' + (i + 1) + ' of ' + slots.length + '</span>' +
         '<div class="hep-tools">' +
           (slots.length > 1
-            ? '<button type="button" class="hep-btn" data-act="up" data-i="' + i + '" aria-label="Move ' + name + ' up"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>' +
-              '<button type="button" class="hep-btn" data-act="down" data-i="' + i + '" aria-label="Move ' + name + ' down"' + (i === slots.length - 1 ? ' disabled' : '') + '>&darr;</button>'
+            ? '<button type="button" class="hep-btn" data-act="move" data-i="' + i + '" aria-label="Move ' + name + '">Move</button>'
             : '') +
           '<button type="button" class="hep-btn" data-act="pick" data-i="' + i + '" aria-label="Change ' + name + '">Change</button>' +
           '<button type="button" class="hep-btn hep-btn-danger" data-act="remove" data-i="' + i + '" aria-label="Remove ' + name + '">Remove</button>' +
@@ -228,6 +227,96 @@
     document.querySelector('#hep-slots button:not(:disabled)').focus({ preventScroll: true });
   });
 
+  // ── Change the order: a short list to drag, with arrows for keyboards. ───
+  // Same as the Pro page. Built here, not in index.html, so an older cached
+  // page still works.
+  var orderBox = document.createElement('dialog');
+  orderBox.className = 'hep-detail hep-order';
+  orderBox.id = 'hep-order';
+  orderBox.setAttribute('aria-labelledby', 'hep-order-title');
+  orderBox.innerHTML = '<h2 id="hep-order-title">Change the order</h2>' +
+    '<p>Drag an exercise to a new spot, or use the arrows.</p>' +
+    '<ol id="hep-order-list"></ol><p class="sr-only" id="hep-order-said" role="status"></p>' +
+    '<div class="hep-detail-foot"><button type="button" class="btn btn-primary" data-close>Done</button></div>';
+  document.body.appendChild(orderBox);
+  var orderList = $('hep-order-list');
+  var moving = null;     // the slot being moved, focused again when the box closes
+  var dragged = null;    // its row, while a drag is under way
+
+  function openOrder(i) {
+    orderList.innerHTML = slots.map(function (slot) {
+      var name = esc(slot.ex.name);
+      return '<li data-id="' + slot.ex.id + '"><span class="hep-grip" aria-hidden="true">&#8942;&#8942;</span>' +
+        '<img src="photos/' + slot.ex.id + '-thumb.jpg" width="60" height="45" alt="" draggable="false" />' +
+        '<span class="hep-order-name"><b></b> ' + name + '</span>' +
+        '<button type="button" class="hep-btn" data-step="-1" aria-label="Move ' + name + ' up">&uarr;</button>' +
+        '<button type="button" class="hep-btn" data-step="1" aria-label="Move ' + name + ' down">&darr;</button></li>';
+    }).join('');
+    var row = orderList.children[i];
+    readOrder();
+    markRow(row);
+    $('hep-order-said').textContent = '';
+    orderBox.showModal();
+    row.querySelector('button:not(:disabled)').focus();
+  }
+  // The rows are the truth while the box is open: number them, then match slots.
+  function readOrder() {
+    var rows = Array.from(orderList.children);
+    slots = rows.map(function (row, i) {
+      row.querySelector('b').textContent = (i + 1) + '.';
+      row.querySelector('[data-step="-1"]').disabled = i === 0;
+      row.querySelector('[data-step="1"]').disabled = i === rows.length - 1;
+      return slots.find(function (s) { return s.ex.id === row.dataset.id; });
+    });
+  }
+  function markRow(row) {
+    Array.from(orderList.children).forEach(function (r) { r.classList.toggle('is-moving', r === row); });
+    moving = slots.find(function (s) { return s.ex.id === row.dataset.id; });
+  }
+  orderList.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-step]');
+    if (!button) return;
+    var row = button.closest('li');
+    if (button.dataset.step === '-1') row.previousElementSibling.before(row);
+    else row.nextElementSibling.after(row);
+    readOrder();
+    markRow(row);
+    (button.disabled ? row.querySelector('button:not(:disabled)') : button).focus();
+    $('hep-order-said').textContent = moving.ex.name + ' is now number ' + (slots.indexOf(moving) + 1);
+  });
+  orderList.addEventListener('pointerdown', function (event) {
+    var row = event.target.closest('li');
+    if (!row || event.button || event.target.closest('button')) return;
+    // On a phone only the grip drags, so the rest of the row still scrolls.
+    if (event.pointerType !== 'mouse' && !event.target.closest('.hep-grip')) return;
+    event.preventDefault();
+    dragged = row;
+    markRow(row);
+    row.classList.add('is-dragging');
+    orderList.setPointerCapture(event.pointerId);
+  });
+  orderList.addEventListener('pointermove', function (event) {
+    if (!dragged) return;
+    function middle(row) { var r = row.getBoundingClientRect(); return r.top + r.height / 2; }
+    var other;
+    while ((other = dragged.previousElementSibling) && event.clientY < middle(other)) other.before(dragged);
+    while ((other = dragged.nextElementSibling) && event.clientY > middle(other)) other.after(dragged);
+    readOrder();
+  });
+  function drop() {
+    if (dragged) dragged.classList.remove('is-dragging');
+    dragged = null;
+  }
+  orderList.addEventListener('pointerup', drop);
+  orderList.addEventListener('pointercancel', drop);
+  orderBox.addEventListener('close', function () {
+    drop();
+    render();
+    var i = slots.indexOf(moving);
+    focusPage(i);
+    document.querySelector('[data-act="move"][data-i="' + i + '"]').focus({ preventScroll: true });
+  });
+
   // ── Search analytics: one event per finished search, not per letter. ─────
   var searchTimer = null;
   var lastSearch = '';
@@ -344,10 +433,7 @@
       $('hep-undo').focus({ preventScroll: true });
       return;
     }
-    var to = act === 'up' ? i - 1 : i + 1;
-    slots.splice(to, 0, slots.splice(i, 1)[0]);
-    render();
-    focusPage(to);
+    if (act === 'move') openOrder(i);
   });
   $('hep-slots').addEventListener('input', function (event) {
     var field = event.target;
@@ -390,7 +476,7 @@
     }
   });
   $('hep-detail-add').addEventListener('click', function () { add(this.dataset.add); });
-  ['hep-picker', 'hep-detail'].forEach(function (id) {
+  ['hep-picker', 'hep-detail', 'hep-order'].forEach(function (id) {
     var dialog = $(id);
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
