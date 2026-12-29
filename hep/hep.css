@@ -65,7 +65,23 @@
 .hep-tools { display: flex; gap: 0.4rem; }
 .hep-page h2 { margin: 0.9rem 0 1rem; font-size: 1.65rem; line-height: 1.2; }
 .hep-page h2:focus { outline: none; }
-.hep-text { margin: 1.1rem 0; color: var(--color-text); }
+.hep-text { margin: 1.1rem 0; color: var(--color-text); white-space: pre-line; overflow-wrap: anywhere; }
+.hep-edit {
+  margin: -0.3rem 0; /* keeps the last line of text evenly spaced */
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.hep-desc-edit { margin: 1.1rem 0; }
+.hep-desc-edit textarea { field-sizing: content; min-height: 9rem; }
+.hep-desc-foot { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .hep-blank { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--color-muted); }
 
 .hep-btn {
@@ -223,7 +239,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .ho-dosing div:first-child { border-left: 0; }
   .ho-dosing dt { font-size: 10.5pt; }
   .ho-dosing dd { margin: 0; font-size: 15pt; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
-  .ho-page .ho-text { margin-top: 13pt; }
+  .ho-page .ho-text { margin-top: 13pt; white-space: pre-line; overflow-wrap: anywhere; }
   .ho-note { margin-top: 12pt; padding: 7pt 10pt; border: 1pt solid #000; overflow-wrap: anywhere; }
   .ho-note p { white-space: pre-line; }
   .ho-page .ho-foot { margin-top: auto; padding-top: 10pt; font-size: 10pt; text-align: right; }
