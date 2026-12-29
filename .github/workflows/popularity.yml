@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Analytics client
-        run: pip install --quiet google-analytics-data
+        run: pip install --quiet google-analytics-data==0.23.3   # pinned: this job can push to the live site
 
       - name: Pull counts from Google Analytics
         env:

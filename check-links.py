@@ -640,15 +640,20 @@ def run(args):
     else:
         print("\n  All links healthy.\n")
 
-    REPORT_JSON.write_text(json.dumps({
-        "date":    str(date.today()),
-        "elapsed": round(elapsed, 1),
-        "rows":    len(entries),
-        "unique":  len(merged),
-        "counts":  counts,
-        "results": merged,
-    }, indent=2), encoding="utf-8")
-    print(f"  Report written to {REPORT_JSON.name}\n")
+    if args.filter or args.failed:
+        # The report has to cover every link: the weekly issue and the next
+        # --failed both read it as the whole picture.
+        print(f"  Partial check, so {REPORT_JSON.name} was left as it was.\n")
+    else:
+        REPORT_JSON.write_text(json.dumps({
+            "date":    str(date.today()),
+            "elapsed": round(elapsed, 1),
+            "rows":    len(entries),
+            "unique":  len(merged),
+            "counts":  counts,
+            "results": merged,
+        }, indent=2), encoding="utf-8")
+        print(f"  Report written to {REPORT_JSON.name}\n")
 
     return 1 if any(counts[s] for s in FAILING) else 0
 

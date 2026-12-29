@@ -192,10 +192,13 @@ def allocate(records, topic_of, ledger=None, rekey=None, today=None):
 
     for mapping in (rekey or []):
         old, _, new = mapping.partition('=')
-        if old in ledger and new:
-            entry = ledger.pop(old)
-            entry['pid'] = new
-            ledger[new] = entry
+        if old not in ledger or not new:
+            raise SystemExit(f'--rekey {mapping}: '
+                             + ('write it as OLD=NEW.' if not new
+                                else f'{old} is not in the slug ledger. Nothing was changed.'))
+        entry = ledger.pop(old)
+        entry['pid'] = new
+        ledger[new] = entry
 
     report = {'new': [], 'retired': [], 'moved': [], 'changed': []}
     assignments = {}
