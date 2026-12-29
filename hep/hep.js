@@ -27,6 +27,7 @@
   var clinic = '';
   var target = 0;        // the slot the picker fills
   var region = 'All';
+  var removed = [];      // { slot, at }, newest last, for Undo
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -138,6 +139,7 @@
     $('hep-print').disabled = slots.length === 0;
     $('hep-limit').hidden = slots.length < MAX;
     renderHandout();
+    renderUndo();
   }
 
   // ── The printed handout. Kept current so the browser's own Print works too. ─
@@ -170,6 +172,33 @@
       '</article>';
     }).join('');
   }
+
+  // ── Undo a removed exercise. It stays until used or closed: no countdown. ──
+  // Built here, not in index.html, so an older cached page still works.
+  var undoBar = document.createElement('div');
+  undoBar.className = 'hep-undo';
+  undoBar.hidden = true;
+  undoBar.innerHTML = '<span id="hep-undo-text" role="status"></span>' +
+    '<button type="button" id="hep-undo" aria-describedby="hep-undo-text">Undo</button>' +
+    '<button type="button" id="hep-undo-close" aria-label="Close this message">&times;</button>';
+  document.body.appendChild(undoBar);
+  function renderUndo() {
+    var last = removed[removed.length - 1];
+    undoBar.hidden = !last;
+    $('hep-undo-text').textContent = last ? last.slot.ex.name + ' removed.' : '';
+  }
+  $('hep-undo').addEventListener('click', function () {
+    var last = removed.pop();
+    var at = Math.min(last.at, slots.length);
+    slots.splice(at, 0, last.slot);
+    render();
+    focusPage(at);
+  });
+  $('hep-undo-close').addEventListener('click', function () {
+    removed = [];
+    renderUndo();
+    document.querySelector('#hep-slots button:not(:disabled)').focus({ preventScroll: true });
+  });
 
   // ── Picker ──────────────────────────────────────────────────────────────
   function used(id) { return slots.some(function (s) { return s.ex.id === id; }); }
@@ -234,6 +263,8 @@
     // A changed exercise starts blank: the old dosing and note were written for
     // a different movement.
     slots[target] = { ex: byId(id), sets: '', reps: '', hold: '', often: '', extraName: '', extraValue: '', note: '' };
+    // Added again by hand, or no room left: nothing to undo.
+    removed = slots.length >= MAX ? [] : removed.filter(function (r) { return r.slot.ex.id !== id; });
     if ($('hep-detail').open) $('hep-detail').close();
     $('hep-picker').close();
     render();
@@ -254,10 +285,9 @@
     var act = button.dataset.act;
     if (act === 'pick') return openPicker(i);
     if (act === 'remove') {
-      slots.splice(i, 1);
+      removed.push({ slot: slots.splice(i, 1)[0], at: i });
       render();
-      var next = document.querySelector('#hep-slots [data-act="pick"][data-i="' + Math.min(i, slots.length) + '"]');
-      if (next) next.focus();
+      $('hep-undo').focus({ preventScroll: true });
       return;
     }
     var to = act === 'up' ? i - 1 : i + 1;

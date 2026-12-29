@@ -111,6 +111,30 @@
 .hep-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--color-border); border-radius: 4px; }
 .hep-photos figcaption { margin-top: 0.35rem; text-align: center; font-weight: 600; font-size: 0.92rem; }
 
+/* Undo a removed exercise */
+.hep-undo {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.5rem 0.4rem 1.1rem;
+  border-radius: 10px;
+  background: #1a3a5c;
+  color: #fff;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+}
+.hep-undo[hidden] { display: none; }
+[data-theme="dark"] .hep-undo { border: 1px solid #64748b; }
+.hep-undo button { min-width: 44px; min-height: 44px; padding: 0 0.9rem; border: 0; border-radius: var(--radius); background: none; color: #fff; font: inherit; font-size: 1.2rem; cursor: pointer; }
+.hep-undo #hep-undo { background: #fff; color: #1a3a5c; font-size: 1rem; font-weight: 700; }
+.hep-undo button:focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
+
 /* ── Picker ────────────────────────────────────────────────────────────── */
 .hep-picker, .hep-detail { padding: 0; border: 0; background: var(--color-surface); color: var(--color-secondary); }
 .hep-picker::backdrop, .hep-detail::backdrop { background: rgba(15,23,42,0.6); }
