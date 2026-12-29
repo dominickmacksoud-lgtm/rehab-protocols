@@ -19,7 +19,7 @@ yarn-error.log*
 # Link checker run artifacts
 link-report.json
 
-# Sitemap lastmod cache — derived from git log, regenerated on demand
+# Old sitemap lastmod cache. No longer written; ignored so leftovers stay out.
 .page-lastmod.json
 
 # Python cache

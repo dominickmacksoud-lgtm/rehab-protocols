@@ -9,7 +9,6 @@ stale noise. Sitemap index is unnecessary at this scale — ~965 URLs is about 2
 of the 50,000-URL limit. Revisit past ~40,000.
 """
 
-import json
 import re
 import subprocess
 from datetime import date
@@ -20,7 +19,6 @@ from rp_data import ROOT, write_text
 
 SITE = 'https://rehabprotocols.com'
 SITEMAP_PATH = ROOT / 'sitemap.xml'
-LASTMOD_CACHE = ROOT / '.page-lastmod.json'
 
 # Hand-maintained pages. Anything noindex is intentionally absent.
 STATIC_PAGES = [
@@ -45,35 +43,43 @@ def is_noindex(file_path):
         return True
 
 
-def git_lastmod(rel_path, cache):
-    """Last commit date for a file.
+def _git(*args):
+    try:
+        out = subprocess.run(['git', *args], cwd=ROOT, capture_output=True,
+                             text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return ''
+    return out.stdout.strip()
+
+
+def current_lastmods():
+    """{url path: lastmod} from the sitemap already on disk."""
+    try:
+        text = SITEMAP_PATH.read_text(encoding='utf-8')
+    except OSError:
+        return {}
+    return dict(re.findall(
+        rf'<loc>{re.escape(SITE)}([^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>', text))
+
+
+def git_lastmod(rel_path):
+    """Date of the last change to a file: today if it is uncommitted, else its
+    last commit.
 
     Not file mtime: a fresh clone resets mtime, which would make every URL claim
     to have changed today.
     """
-    key = str(rel_path)
-    if key in cache:
-        return cache[key]
-    try:
-        out = subprocess.run(
-            ['git', 'log', '-1', '--format=%cs', '--', key],
-            cwd=ROOT, capture_output=True, text=True, timeout=15,
-        )
-        stamp = out.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        stamp = ''
-    stamp = stamp or date.today().isoformat()
-    cache[key] = stamp
-    return stamp
+    if _git('status', '--porcelain', '--', rel_path):
+        return date.today().isoformat()
+    return _git('log', '-1', '--format=%cs', '--', rel_path) or date.today().isoformat()
 
 
-def generate(ledger=None):
-    cache = {}
-    if LASTMOD_CACHE.exists():
-        try:
-            cache = json.loads(LASTMOD_CACHE.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            cache = {}
+def generate(ledger, members, paths):
+    """members and paths come from rp_pages.resolve()."""
+    # A shallow clone knows only the newest commit, so git would date every page
+    # to it. That is how the weekly job kept resetting these; keep what is there.
+    shallow = _git('rev-parse', '--is-shallow-repository') == 'true'
+    known = current_lastmods() if shallow else {}
 
     urls = []
     seen = set()
@@ -90,29 +96,20 @@ def generate(ledger=None):
     for p in STATIC_PAGES:
         f = path_to_file(p)
         if f.exists():
-            add(p, git_lastmod(f.relative_to(ROOT).as_posix(), cache))
+            add(p, known.get(p) or git_lastmod(f.relative_to(ROOT).as_posix()))
 
     # Generated pages: lastmod comes from the ledger's content_sha tracking, so a
     # protocol only claims to have changed when its rendered content really did.
-    if ledger:
-        for entry in ledger.values():
-            if entry.get('status') == 'retired':
-                continue
-            topic, slug = entry['topic_slug'], entry['slug']
-            stamp = entry.get('last_changed') or date.today().isoformat()
-            add(f'/protocols/{topic}/{slug}/', stamp)
+    changed = {}
+    for i, (path, _, _, pid) in paths.items():
+        changed[i] = ledger[pid].get('last_changed') or date.today().isoformat()
+        add(path, changed[i])
 
-    # Hub pages: newest change among their members.
-    hub_dates = {}
-    if ledger:
-        for entry in ledger.values():
-            if entry.get('status') == 'retired':
-                continue
-            t = entry['topic_slug']
-            stamp = entry.get('last_changed') or date.today().isoformat()
-            hub_dates[t] = max(hub_dates.get(t, ''), stamp)
-    for topic, stamp in sorted(hub_dates.items()):
-        add(f'/protocols/{topic}/', stamp)
+    # Hub pages: newest change among their members. The live topics, not the
+    # ledger's pinned ones: a hub made by merging topics has no pinned rows of its
+    # own, so /protocols/mcl-sprain/ and /protocols/tfcc-surgery/ were left out.
+    for topic, idxs in sorted(members.items()):
+        add(f'/protocols/{topic}/', max(changed[i] for i in idxs))
 
     urls.sort(key=lambda u: u[0])
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -125,6 +122,5 @@ def generate(ledger=None):
     lines.append('</urlset>')
 
     write_text(SITEMAP_PATH, '\n'.join(lines) + '\n')
-    write_text(LASTMOD_CACHE, json.dumps(cache, indent=0, sort_keys=True))
     print(f'  Generated sitemap.xml — {len(urls)} URLs')
     return len(urls)

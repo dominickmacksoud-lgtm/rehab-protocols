@@ -154,6 +154,21 @@ def sibling_ring(entries, pos, k=8):
     return [entries[(pos + off) % n] for off in range(1, k + 1)]
 
 
+def related_topics(topic, topic_infos, k=8):
+    """Up to k indexable topics in the same region, for a hub's Related links.
+
+    Alphabetical, starting just after this topic and wrapping, for the same reason
+    as sibling_ring: "the first k" would send every hub in a region to the same
+    eight pages and leave the rest without inbound links.
+    """
+    region = topic_infos[topic]['region']
+    peers = sorted(s for s, m in topic_infos.items()
+                   if m['region'] == region and m['indexable'] and s != topic)
+    after = [s for s in peers if s > topic]
+    before = [s for s in peers if s < topic]
+    return (after + before)[:k]
+
+
 def resolve(records, rekey=None):
     """Assign topics and slugs, and write the ledger.
 
@@ -197,14 +212,16 @@ def generate(records, protocols, resolved=None, rekey=None):
     index_t = T.tmpl('protocols-index.html.tmpl')
 
     written = 0
-    topic_infos = {}
+    # Built before any page is rendered: each hub links to others in its region,
+    # so filling this inside the loop below hid every topic that came later.
+    topic_infos = {topic: rp_topics.topic_meta(topic, by_slug, records, idxs)
+                   for topic, idxs in sorted(members.items())}
 
     # ── Hub + protocol pages, topic by topic ─────────────────────────────────
     for topic, idxs in sorted(members.items()):
-        meta = rp_topics.topic_meta(topic, by_slug, records, idxs)
+        meta = topic_infos[topic]
         region = meta['region']
         region_path = REGION_PATHS.get(region, '/protocols/')
-        topic_infos[topic] = meta
 
         # Stable display order — never CSV order, so re-sorting the CSV produces
         # no diff in the generated HTML.
@@ -318,14 +335,12 @@ def generate(records, protocols, resolved=None, rekey=None):
                         name=f'{meta["display"]} protocols'),
         )
         related = ''
-        sibling_topics = [
-            (s, m) for s, m in topic_infos.items()
-            if m['region'] == region and s != topic and m['indexable']
-        ][:8]
+        sibling_topics = related_topics(topic, topic_infos)
         if sibling_topics:
             links = '\n'.join(
-                f'      <a class="rp-sib" href="/protocols/{esc(s)}/">{esc(m["display"])}</a>'
-                for s, m in sibling_topics)
+                f'      <a class="rp-sib" href="/protocols/{esc(s)}/">'
+                f'{esc(topic_infos[s]["display"])}</a>'
+                for s in sibling_topics)
             related = (f'    <section class="rp-siblings">\n'
                        f'      <h2>Related {esc(region)} topics</h2>\n{links}\n    </section>\n')
 

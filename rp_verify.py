@@ -423,6 +423,13 @@ def check_sitemap(rep):
         if 'noindex' in page.meta.get('robots', ''):
             rep.fail('sitemap.xml', f'lists a noindex page: {loc}')
 
+    # And the reverse: every indexable page must be listed.
+    for path, rel in iter_html():
+        rep.checked += 1
+        url = expected_canonical(rel)
+        if url not in seen and 'noindex' not in parse(path).meta.get('robots', ''):
+            rep.fail('sitemap.xml', f'missing an indexable page: {url}')
+
 
 # ── Weight-bearing badges ─────────────────────────────────────────────────────
 

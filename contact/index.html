@@ -33,12 +33,12 @@
   <style>
     .page-content { max-width: 760px; margin: 0 auto; padding: 3rem 0 4rem; }
     .page-content h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 0 0 0.5rem; }
-    .page-content .page-subtitle { color: #4b6574; font-size: 0.95rem; margin: 0 0 2.5rem; line-height: 1.6; }
-    .page-back { display: inline-block; margin-bottom: 1.5rem; color: #2a9d8f; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .page-back:hover { color: #1a3a5c; }
+    .page-content .page-subtitle { color: var(--color-muted); font-size: 0.95rem; margin: 0 0 2.5rem; line-height: 1.6; }
+    .page-back { display: inline-block; margin-bottom: 1.5rem; color: var(--color-primary); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+    .page-back:hover { color: var(--color-secondary); }
 
     .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; color: #1a3a5c; margin-bottom: 0.3rem; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--color-secondary); margin-bottom: 0.3rem; }
     .form-group input,
     .form-group select,
     .form-group textarea {
@@ -48,7 +48,7 @@
       padding: 0.75rem 1rem;
       font-size: 0.95rem;
       font-family: inherit;
-      color: #1a3a5c;
+      color: var(--color-secondary);
       background: #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
       transition: border-color 0.15s;
@@ -56,16 +56,17 @@
     .form-group input:focus,
     .form-group select:focus,
     .form-group textarea:focus {
-      outline: 2px solid #2a9d8f;
+      outline: 2px solid var(--color-primary);
       outline-offset: 2px;
-      border-color: #2a9d8f;
+      border-color: var(--color-primary);
     }
+    .form-group .required { color: #c0392b; }
     .form-group textarea { resize: vertical; min-height: 130px; }
-    .form-group .optional { color: #4b6574; font-weight: 400; font-size: 0.82rem; margin-left: 0.3rem; }
+    .form-group .optional { color: var(--color-muted); font-weight: 400; font-size: 0.82rem; margin-left: 0.3rem; }
 
     .submit-btn {
-      background: #2a9d8f;
-      color: #fff;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       border: none;
       border-radius: 999px;
       padding: 0.7rem 2.25rem;
@@ -75,7 +76,7 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    .submit-btn:hover { background: #238276; }
+    .submit-btn:hover { background: var(--color-primary-dark); }
 
     .success-banner {
       display: none;
@@ -88,7 +89,7 @@
       font-size: 0.95rem;
       line-height: 1.6;
     }
-    hr { border: none; border-top: 1px solid #e1e8ed; margin: 2rem 0; }
+    hr { border: none; border-top: 1px solid var(--color-border); margin: 2rem 0; }
   </style>
 </head>
 <body>
@@ -134,17 +135,17 @@
           <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <div class="form-group">
-            <label for="name">Name <span style="color:#c0392b;">*</span></label>
+            <label for="name">Name <span class="required">*</span></label>
             <input type="text" id="name" name="name" required placeholder="Your name" autocomplete="name" />
           </div>
 
           <div class="form-group">
-            <label for="email">Email <span style="color:#c0392b;">*</span></label>
+            <label for="email">Email <span class="required">*</span></label>
             <input type="email" id="email" name="email" required placeholder="your@email.com" autocomplete="email" />
           </div>
 
           <div class="form-group">
-            <label for="topic">Topic <span style="color:#c0392b;">*</span></label>
+            <label for="topic">Topic <span class="required">*</span></label>
             <select id="topic" name="topic" required>
               <option value="" disabled selected>Select a topic…</option>
               <option value="General inquiry">General inquiry</option>
@@ -156,7 +157,7 @@
           </div>
 
           <div class="form-group">
-            <label for="message">Message <span style="color:#c0392b;">*</span></label>
+            <label for="message">Message <span class="required">*</span></label>
             <textarea id="message" name="message" required placeholder="How can we help?"></textarea>
           </div>
 
@@ -164,7 +165,7 @@
         </form>
 
         <hr />
-        <p style="font-size:0.85rem; color:#4b6574;">If you are the author or rights holder of a protocol featured on this site and have concerns about its inclusion, please select <em>Protocol removal request</em> above.</p>
+        <p style="font-size:0.85rem; color:var(--color-muted);">If you are the author or rights holder of a protocol featured on this site and have concerns about its inclusion, please select <em>Protocol removal request</em> above.</p>
       </div>
     </div>
   </main>

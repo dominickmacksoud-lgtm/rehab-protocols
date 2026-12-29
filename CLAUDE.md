@@ -231,11 +231,14 @@ Link health runs in two halves, both on Mondays:
 
 1. **Detector**, `.github/workflows/link-check.yml`, 09:00 UTC. Runs the checker,
    then `python link-issue.py` reads `link-report.json` and files or refreshes one
-   issue labeled `link-check` (title `Link health: N broken, M moved (date)`),
-   closing it automatically once everything passes. Only BROKEN, WRONG_TYPE and
-   REDIRECT_PERM trigger an issue; WARN/TIMEOUT/ERROR are listed collapsed because
-   the Actions IP range hits bot walls that a browser does not. For each broken
-   URL it asks the Wayback availability API for the latest capture, rewrites it in
+   issue labeled `link-check` (title `Link health: N broken, M moved, K unreachable
+   (date)`), closing it automatically once none are left. BROKEN, WRONG_TYPE and
+   REDIRECT_PERM trigger an issue at once. TIMEOUT and ERROR trigger one only when
+   the same link also failed at the previous check: a single timeout is usually a
+   slow server, but a dead domain never answers. WARN and one-off timeouts are
+   listed collapsed because the Actions IP range hits bot walls that a browser does
+   not. If the checker crashes, the job fails instead of reusing last week's report.
+   For each broken URL it asks the Wayback availability API for the latest capture, rewrites it in
    the `id_` form, and verifies it through `check_url` so the suggestion is known
    to serve a PDF. The previous week's report is carried in the Actions cache so
    the issue can say which failures are new. `issue-body.md` and
@@ -419,8 +422,7 @@ hook, so the commit rules are repeated where every committer meets them:
 
 Neither can tell a hand edit of the slug ledger from a generator run, or stop a
 delete before it is committed. `rp_verify.py --ledger` is the backstop for the
-first. `rp_verify.py --sitemap` also does not notice a protocol missing from
-`sitemap.xml` (found 2026-12-21).
+first.
 
 ## Usage tags (Popular, Trending, Most planned, New)
 

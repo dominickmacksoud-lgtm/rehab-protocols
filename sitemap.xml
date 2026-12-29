@@ -2,47 +2,47 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://rehabprotocols.com/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/about/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/ankle-foot/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/contact/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/elbow/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/guidelines/</loc>
-    <lastmod>2026-09-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/hep/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/hip/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/knee/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/pricing/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/ac-joint-reconstruction/</loc>
@@ -1834,7 +1834,7 @@
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/mcl-repair-reconstruction/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-10-02</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/mcl-repair-reconstruction/saint-louis-university-slucare/</loc>
@@ -1847,6 +1847,10 @@
   <url>
     <loc>https://rehabprotocols.com/protocols/mcl-repair/mammoth-orthopedic-institute-sierra-with-ipsilateral-hamstring/</loc>
     <lastmod>2026-10-02</lastmod>
+  </url>
+  <url>
+    <loc>https://rehabprotocols.com/protocols/mcl-sprain/</loc>
+    <lastmod>2026-07-25</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/medial-epicondyle-debridement/orthopedic-and-sports-medicine-medial-epicondyle-surgery/</loc>
@@ -2718,7 +2722,7 @@
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/posterolateral-corner-reconstruction/</loc>
-    <lastmod>2026-07-25</lastmod>
+    <lastmod>2026-10-07</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/posterolateral-corner-reconstruction/mountain-orthopaedics/</loc>
@@ -3705,6 +3709,10 @@
     <lastmod>2026-07-25</lastmod>
   </url>
   <url>
+    <loc>https://rehabprotocols.com/protocols/tfcc-surgery/</loc>
+    <lastmod>2026-11-07</lastmod>
+  </url>
+  <url>
     <loc>https://rehabprotocols.com/protocols/thoracolumbar-spinal-fusion/ohio-state-university-wexner-medical-posterior-thoracic-lumbar-fusion/</loc>
     <lastmod>2026-07-25</lastmod>
   </url>
@@ -4050,7 +4058,7 @@
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/ucl-reconstruction/</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/protocols/ucl-reconstruction/iortho-palmaris-longus-or-gracilis-graft/</loc>
@@ -4138,22 +4146,22 @@
   </url>
   <url>
     <loc>https://rehabprotocols.com/requests/</loc>
-    <lastmod>2026-09-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/shoulder/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/spine/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/treatment-planner/</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://rehabprotocols.com/wrist-hand/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

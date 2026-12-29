@@ -172,7 +172,7 @@ def main():
     sync_home_jsonld(protocols)
 
     rp_pages.generate(records, protocols, resolved=resolved)
-    rp_sitemap.generate(ledger=resolved['ledger'])
+    rp_sitemap.generate(resolved['ledger'], resolved['members'], resolved['paths'])
 
     return 0
 

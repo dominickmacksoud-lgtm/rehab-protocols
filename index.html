@@ -404,7 +404,7 @@
       const year = p.publicationDate && p.publicationDate !== 'Not listed' ? ` · ${p.publicationDate}` : '';
       return `<div class="protocol-list-item" onclick="openModal(${idx})">
         <div class="list-main">
-          <span class="list-name">${escHtml(p.name)}</span>
+          ${p.path ? `<a class="list-name card-title-link" href="${p.path}" onclick="event.stopPropagation()">${escHtml(p.name)}</a>` : `<span class="list-name">${escHtml(p.name)}</span>`}
           <span class="badge badge-type badge-${p.type}">${tLabel}</span>
           ${wb}${tagBadges(p)}
         </div>
@@ -803,6 +803,14 @@
     }
 
     // ── Modal ─────────────────────────────────────────────────────────────
+    // Keeps Tab and screen readers inside the open dialog. The clinical-use notice
+    // stays reachable because it sits on top of the dialog.
+    function setPageInert(on) {
+      document.querySelectorAll('body > *').forEach(el => {
+        if (el.id !== 'protocol-modal' && el.id !== 'disclaimer-modal') el.inert = on;
+      });
+    }
+
     function openModal(idx) {
       lastFocusedElement = document.activeElement;
       const p = protocols[idx];
@@ -845,6 +853,7 @@
       `;
 
       document.getElementById('protocol-modal').style.display = 'flex';
+      setPageInert(true);
       document.body.style.overflow = 'hidden';
       setTimeout(() => document.querySelector('.modal-close-btn')?.focus(), 50);
     }
@@ -867,6 +876,7 @@
 
     function closeModal() {
       document.getElementById('protocol-modal').style.display = 'none';
+      setPageInert(false);
       document.body.style.overflow = '';
       if (lastFocusedElement) { lastFocusedElement.focus(); lastFocusedElement = null; }
     }

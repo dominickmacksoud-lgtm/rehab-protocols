@@ -162,7 +162,7 @@
   <!-- Guideline detail modal -->
   <div id="guideline-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;" onclick="handleOverlayClick(event)">
     <div class="modal-box">
-      <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+      <button class="modal-close-btn" onclick="closeModal()" aria-label="Close">×</button>
       <div id="modal-content"></div>
     </div>
   </div>
@@ -284,6 +284,8 @@
     }
 
     /* ── Card rendering ── */
+    // The title is a button so the keyboard can open the card. It needs no handler:
+    // its click bubbles up to the card's own onclick.
     function cardHTML(g, animIdx) {
       const rec = truncate(g.keyRecommendations, 140);
       const year = g.publicationDate ? ` · ${escHtml(g.publicationDate)}` : '';
@@ -291,7 +293,7 @@
       return `
         <div class="protocol-card" style="animation-delay:${animIdx * 0.04}s" onclick="openModal(${gIdx})">
           <div class="card-top">
-            <h4>${escHtml(g.condition)}</h4>
+            <h4><button type="button" class="card-title-btn" aria-haspopup="dialog">${escHtml(g.condition)}</button></h4>
             <div class="card-badges">
               ${regionBadges(g.bodyRegionDisplay)}
             </div>
@@ -426,6 +428,13 @@
     }
 
     /* ── Modal ── */
+    // Keeps Tab and screen readers inside the open dialog.
+    function setPageInert(on) {
+      document.querySelectorAll('body > *').forEach(el => {
+        if (el.id !== 'guideline-modal') el.inert = on;
+      });
+    }
+
     function openModal(idx) {
       const g = guidelines[idx];
       if (!g) return;
@@ -441,22 +450,22 @@
         </div>
         <div class="modal-body" style="margin-top:1rem;">
           <div class="modal-row">
-            <span class="modal-label">Organization</span>
+            <span class="modal-row-label">Organization</span>
             <span>${escHtml(g.issuingOrg)}</span>
           </div>
           ${g.publicationDate ? `
           <div class="modal-row">
-            <span class="modal-label">Published</span>
+            <span class="modal-row-label">Published</span>
             <span>${escHtml(g.publicationDate)}</span>
           </div>` : ''}
           ${g.keyRecommendations ? `
           <div class="modal-row">
-            <span class="modal-label">Key Recommendations</span>
+            <span class="modal-row-label">Key Recommendations</span>
             <span class="modal-row-rec">${escHtml(g.keyRecommendations)}</span>
           </div>` : ''}
           ${g.notes ? `
           <div class="modal-row">
-            <span class="modal-label">Notes</span>
+            <span class="modal-row-label">Notes</span>
             <span>${escHtml(g.notes)}</span>
           </div>` : ''}
         </div>
@@ -465,8 +474,9 @@
              data-condition="${escHtml(g.condition)}" onclick="trackGuidelineLink(this)">View Guideline →</a>
         </div>`;
       document.getElementById('guideline-modal').style.display = 'flex';
+      setPageInert(true);
       document.body.style.overflow = 'hidden';
-      setTimeout(() => document.querySelector('.modal-close')?.focus(), 50);
+      setTimeout(() => document.querySelector('.modal-close-btn')?.focus(), 50);
     }
 
     function toggleTheme() {
@@ -478,6 +488,7 @@
 
     function closeModal() {
       document.getElementById('guideline-modal').style.display = 'none';
+      setPageInert(false);
       document.body.style.overflow = 'auto';
       if (lastFocusedElement) { lastFocusedElement.focus(); lastFocusedElement = null; }
     }

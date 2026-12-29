@@ -400,7 +400,7 @@ body {
   border: none;
   font-size: 1.25rem;
   cursor: pointer;
-  color: #c0cdd6;
+  color: var(--color-muted);
   padding: 0.15rem 0.3rem;
   border-radius: 6px;
   transition: all 0.15s;
@@ -746,6 +746,9 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 /* Card titles link to the protocol's own page; inherit so the card looks unchanged. */
 .card-title-link { color: inherit; text-decoration: none; }
 .card-title-link:hover { text-decoration: underline; }
+/* Same look for a title that opens the detail dialog instead of a page. */
+.card-title-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.card-title-btn:hover { text-decoration: underline; }
 
 .rp-uplinks { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); font-size: 0.86rem; color: var(--color-muted); }
 .rp-uplinks a { color: var(--color-primary); text-decoration: none; }
@@ -996,7 +999,7 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 .page-btn:hover:not([disabled]) { background: #e8f4f8; border-color: var(--color-primary); color: var(--color-secondary); }
 .page-num.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); font-weight: 700; }
 .page-btn[disabled] { opacity: 0.3; cursor: default; }
-.page-ellipsis { display: inline-flex; align-items: center; min-width: 1.5rem; justify-content: center; color: #7a95a8; font-size: 0.88rem; user-select: none; }
+.page-ellipsis { display: inline-flex; align-items: center; min-width: 1.5rem; justify-content: center; color: var(--color-muted); font-size: 0.88rem; user-select: none; }
 
 /* ── Page size select ──────────────────────────────────────────────────── */
 .org-select {
@@ -1118,11 +1121,17 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 [data-theme="dark"] .category-card { background: #1a3a35; }
 [data-theme="dark"] .category-card:hover,
 [data-theme="dark"] .category-card:focus-visible { background: #1e4840; }
+/* Selected states are restated for dark mode here and below. The dark base rules
+   tie with .selected/.active on specificity and come later, so they won: the fill
+   went dark under dark ink (the current page number was 1.00:1, invisible). */
+[data-theme="dark"] .category-card.selected { background: var(--color-primary); color: var(--color-on-primary); }
 
 /* Filter bar */
 [data-theme="dark"] .filter-bar { background: #0a1929; border-color: #334155; }
 [data-theme="dark"] .filter-btn { background: #1e293b; border-color: #334155; }
 [data-theme="dark"] .filter-btn:hover { background: #1a3a35; }
+/* Not the WB buttons: each keeps its own status colour with white ink. */
+[data-theme="dark"] .filter-btn.active:not([class*=" wb-"]) { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 [data-theme="dark"] .view-toggle-btn { background: #1e293b; border-color: #334155; }
 [data-theme="dark"] .view-toggle-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 [data-theme="dark"] .page-size-select { background: #1e293b; border-color: #334155; }
@@ -1137,7 +1146,6 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 [data-theme="dark"] .card-footer { border-top-color: #334155; }
 
 /* Fav button */
-[data-theme="dark"] .fav-btn { color: #4b6580; }
 [data-theme="dark"] .fav-btn:hover { background: #3b1515; }
 [data-theme="dark"] .modal-actions .fav-btn.is-fav { border-color: #7f1d1d; background: #3b1515; }
 
@@ -1203,8 +1211,9 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 [data-theme="dark"] .page-btn { background: #1e293b; border-color: #334155; }
 [data-theme="dark"] .page-num { background: transparent; border-color: transparent; }
 [data-theme="dark"] .page-btn:hover:not([disabled]) { background: #1a3a35; border-color: var(--color-primary); }
+[data-theme="dark"] .page-num.active,
+[data-theme="dark"] .page-num.active:hover:not([disabled]) { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 [data-theme="dark"] #pagination-bottom { border-top-color: #334155; }
-[data-theme="dark"] .page-ellipsis { color: #4b6580; }
 
 /* Filter hint */
 [data-theme="dark"] .filter-hint { background: #1e293b; border-color: #334155; color: #94a3b8; }
@@ -1220,6 +1229,7 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 /* Requests page — page-specific inline style overrides */
 [data-theme="dark"] .page-subtitle { color: #94a3b8; }
 [data-theme="dark"] .form-group label { color: #e2e8f0; }
+[data-theme="dark"] .form-group .required { color: #fca5a5; }
 [data-theme="dark"] .form-group input,
 [data-theme="dark"] .form-group select,
 [data-theme="dark"] .form-group textarea { color: #e2e8f0; background: #1e293b; border-color: #334155; }
@@ -1257,6 +1267,7 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
   border-color: var(--color-primary-dark);
   color: #fff;
 }
+[data-theme="dark"] .site-header .site-nav-link.btn-nav-cta:hover { color: var(--color-on-primary); }
 
 /* ── Button primitives (content pages) ───────────────────────────────────────── */
 .btn {
@@ -1300,7 +1311,7 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 /* ── Expanded footer ─────────────────────────────────────────────────────────── */
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2rem;
   margin-bottom: 1.75rem;
 }

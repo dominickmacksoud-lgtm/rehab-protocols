@@ -44,18 +44,27 @@ jobs:
           key: link-report-${{ github.run_id }}
           restore-keys: link-report-
 
-      - name: Keep the previous report for the diff
+      # Moved, not copied: a leftover link-report.json would pass for this week's
+      # results if the checker crashed before writing its own.
+      - name: Set last week's report aside
         run: |
           if [ -f link-report.json ]; then
-            cp link-report.json link-report.previous.json
-            echo "Previous report dated $(python3 -c 'import json;print(json.load(open("link-report.json"))["date"])')"
+            mv link-report.json link-report.previous.json
+            echo "Previous report dated $(python3 -c 'import json;print(json.load(open("link-report.previous.json"))["date"])')"
           else
             echo "No previous report in cache; first run or cache expired."
           fi
 
       - name: Run link checker
-        run: python check-links.py
-        continue-on-error: true   # exit 1 means broken links, which is what the issue is for
+        run: |
+          code=0
+          python check-links.py || code=$?
+          # Exit 1 means broken links, which is what the issue is for. A crash can
+          # also exit 1, so the report itself is the proof that the check finished.
+          if [ "$code" -gt 1 ] || [ ! -f link-report.json ]; then
+            echo "::error::check-links.py did not finish (exit $code). No links were checked."
+            exit 1
+          fi
 
       - name: Build issue body
         id: report
@@ -76,6 +85,8 @@ jobs:
           RUN_DATE: ${{ steps.report.outputs.run_date }}
           BROKEN_COUNT: ${{ steps.report.outputs.broken_count }}
           MOVED_COUNT: ${{ steps.report.outputs.moved_count }}
+          UNREACHABLE_COUNT: ${{ steps.report.outputs.unreachable_count }}
+          ONCE_COUNT: ${{ steps.report.outputs.once_count }}
         with:
           script: |
             const fs = require("fs");
@@ -83,6 +94,9 @@ jobs:
             const hasProblems = process.env.HAS_PROBLEMS === "true";
             const title = process.env.ISSUE_TITLE;
             const runDate = process.env.RUN_DATE;
+            const once = Number(process.env.ONCE_COUNT);
+            const clear = `No broken, moved or repeatedly unreachable links on ${runDate}.`
+              + (once ? ` ${once} did not answer this time and will be reported if that happens again at the next check.` : "");
 
             const open = await github.paginate(github.rest.issues.listForRepo, {
               owner, repo, state: "open", labels: "link-check", per_page: 100,
@@ -91,12 +105,12 @@ jobs:
 
             if (!hasProblems) {
               if (!existing) {
-                console.log("All links healthy and no open issue. Nothing to do.");
+                console.log(`${clear} No open issue. Nothing to do.`);
                 return;
               }
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
-                body: `All links passed on ${runDate}. Closing automatically.`,
+                body: `${clear} Closing automatically.`,
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed",
@@ -113,7 +127,8 @@ jobs:
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
                 body: `Re-checked on ${runDate}: ${process.env.BROKEN_COUNT} broken, `
-                    + `${process.env.MOVED_COUNT} moved. The issue body above has been refreshed.`,
+                    + `${process.env.MOVED_COUNT} moved, ${process.env.UNREACHABLE_COUNT} unreachable. `
+                    + `The issue body above has been refreshed.`,
               });
               console.log(`Refreshed issue #${existing.number}`);
             } else {
