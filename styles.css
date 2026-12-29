@@ -219,11 +219,12 @@ body {
 
 /* WB filter active colors */
 /* Fills matched to the badge ramp above so a status reads the same everywhere.
-   Ink is pinned rather than inherited from --color-on-primary: these four
+   Ink is pinned rather than inherited from --color-on-primary: these five
    backgrounds are fixed across themes, so a theme-dependent ink would invert
    them in dark mode. The old fills carried white at 2.39:1 (PWB) to 4.13 (NWB);
    these clear 5.47 or better. */
 .filter-btn.wb-NWB.active  { background: #c53030; border-color: #c53030; color: #fff; }
+.filter-btn.wb-TDWB.active { background: #9a3412; border-color: #9a3412; color: #fff; }
 .filter-btn.wb-WBAT.active { background: #3f6212; border-color: #3f6212; color: #fff; }
 .filter-btn.wb-PWB.active  { background: #8a5a00; border-color: #8a5a00; color: #fff; }
 .filter-btn.wb-FWB.active  { background: #276749; border-color: #276749; color: #fff; }

@@ -99,6 +99,18 @@ def field(record, column):
     return value
 
 
+def wrong_column_count(record):
+    """True when a DictReader row had more or fewer fields than the header.
+
+    csv does not complain about either. Extra fields land under the key None and
+    missing ones read as None, so one unquoted comma shifts every later column:
+    an iliopsoas protocol was live with half its weight-bearing text under Key
+    Restrictions and its restrictions under Timeline and Notes. No summary field
+    looks wrong on its own when that happens, so the count is the only signal.
+    """
+    return None in record or any(v is None for v in record.values())
+
+
 def load_records(path=CSV_PATH):
     if not path.exists():
         raise SystemExit(f'Missing file: {path}')
@@ -134,6 +146,13 @@ def validate(records, fieldnames):
 
     for i, record in enumerate(records, start=2):
         row = f'Row {i}'
+        if wrong_column_count(record):
+            errors.append(
+                f'{row}: Wrong number of columns, so its fields are in the wrong '
+                f'places. Wrap any field containing a comma in double quotes, and '
+                f'write a quote inside it as "" (not \\")'
+            )
+            continue
         url = normalize(record.get('Protocol URL'))
         surgery_type = normalize(record.get('Surgery Type'))
 
@@ -208,18 +227,96 @@ def dedupe_name(category, surgery_type):
     return surgery_type
 
 
-def extract_wb_initial(wb_text):
-    if not wb_text:
+# ── Weight-bearing badge ──────────────────────────────────────────────────────
+
+# An arm protocol's "FWB" means the patient may walk, or lean on the arm, and the
+# text rarely says which. A one-word badge can't carry that, so there is none.
+NO_WB_BADGE_REGIONS = {'Shoulder', 'Elbow', 'Wrist/Hand'}
+
+_WB = r'(?:WB|weight[-\s]?bearing)'
+_PERCENT = r'\b\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*%'
+
+# Every way the CSV states a status, one group per badge. Whole words only: a
+# substring search reads "TTWB" as nothing and "FFWB" (flat-foot) as "FWB".
+_WB_STATUS_RE = re.compile(rf"""
+    (?P<skip>  \bavoid(?:ing)?\s+toe[-\s]touch\b      # a warning, not the status
+             | \bNWB\s+ROM\b )                         # a motion exercise
+  | (?P<NWB>   \bNWB\b | \bnon[-\s]?{_WB}\b )
+  | (?P<TDWB>  \b(?:TDWB|TTWB|TWB)\b | \b(?:touch[-\s]?down|toe[-\s]touch|heel[-\s]touch)\b )
+  | (?P<PWB>   \bPWB(?:AT)?\b | \bFFWB\b | \b(?:flat[-\s]foot|foot[-\s]flat)\b
+             | \bpartial\s+(?:progressive\s+)?(?:\(\d+%\)\s*)?{_WB}\b
+             | {_PERCENT}\s*(?:{_WB}|BW|PWB|FFWB|body\s?weight|flat[-\s]foot)\b
+             | \b\d+\s*lbs?\s+(?:{_WB}|PWB|FFWB)\b )
+  | (?P<WBAT>  \bWBAT\b | \b{_WB}\s+(?:as\s+tolerated|to\s+tolerance)\b )
+  | (?P<unstated>  \b(?:modified|protected|progressive)\s+{_WB}\b
+             | (?<!full\s)\bWB\s+in\s+locked\s+brace\b
+             | \bFWB\s+independent\s+of\s+crutches\s+when\b )   # a milestone
+  | (?P<FWB>   \bFWB(?:AT)?\b | \b(?:full|100%)\s+{_WB}\b )
+""", re.IGNORECASE | re.VERBOSE)
+
+# Wording that puts the choice of status on something the badge can't show.
+_WB_VARIES_RE = re.compile(
+    r'\bper graft type\b|\b(?:by|per) (?:procedure|tear type)\b|\bvaries by\b|^either\b',
+    re.IGNORECASE)
+_WB_CHOICE_RE = re.compile(
+    r'\bdepend(?:s|ing) on\b|,\s*or\s+(?:NWB|TDWB|TTWB|PWB|WBAT|FWB)\b', re.IGNORECASE)
+
+# A clause about one group of patients: "Root repair: NWB x 4 wks",
+# "WBAT (Grade 2)", "TTWB x6 weeks if concurrent PLC or LCL repair".
+_WB_GROUP_RE = re.compile(r"""
+    ^(?!\s*(?:wks?|weeks?|days?|phase)\b)[^:]{2,60}:\s
+  | \b(?:allograft|autograft|osteotomy|TTO|microfracture|concurrent|OATS|ACI|Dr\.)(?!\s+healing)
+  | \b(?:opening|closing)[-\s]wedge\b | \b(?:FC|PF|TF|PTG)\s+lesions?\b | \bgrade\s+[IV\d] | \brepair\s+types?\b
+""", re.IGNORECASE | re.VERBOSE)
+
+
+def _wb_statuses(text):
+    return [m for m in _WB_STATUS_RE.finditer(text) if m.lastgroup != 'skip']
+
+
+def extract_wb_initial(wb_text, region=''):
+    """The starting weight-bearing status, for the card badge and the WB filter.
+
+    One of NWB, TDWB, PWB, WBAT, FWB, or '' for no badge. A missing badge sends
+    the reader to the full text; a wrong one can tell a clinician to load a joint
+    the surgeon wants protected. So this returns '' whenever the text doesn't
+    settle on one starting status: arm protocols, vague terms ("modified WB"), a
+    different start for some patients (graft, procedure, grade, surgeon), or a
+    source that contradicts itself.
+
+    rp_verify.py checks this against real rows. Add yours there when changing it.
+    """
+    text = normalize(wb_text)
+    if not text or region in NO_WB_BADGE_REGIONS:
         return ''
-    text = wb_text.upper()
-    positions = {}
-    for status in ['NWB', 'TDWB', 'PWB', 'WBAT', 'FWB']:
-        idx = text.find(status)
-        if idx >= 0:
-            positions[status] = idx
-    if not positions:
+    found = _wb_statuses(text)
+    if not found or found[0].lastgroup == 'unstated':
         return ''
-    return min(positions, key=positions.get)
+    start = found[0].lastgroup
+
+    varies = _WB_VARIES_RE.search(text)
+    if (varies and varies.start() < found[0].start()) or _WB_CHOICE_RE.search(text):
+        return ''
+
+    # Split on ';' and sentence ends; look inside brackets separately as well,
+    # for "50% WB first 2 wks (non-WB if microfracture noted)".
+    clauses = re.split(r';|(?<!Dr)\.\s', text)
+    clauses += re.findall(r'\(([^)]*)\)', text)
+    for clause in clauses:
+        in_clause = _wb_statuses(clause)
+        if not in_clause or in_clause[0].lastgroup in (start, 'unstated'):
+            continue
+        before, after = clause[:in_clause[0].start()], clause[in_clause[0].end():]
+        # A second status that also starts at week 0 contradicts the first.
+        if re.match(r'\s+(?:wks?|weeks?)\s+0\b', after, re.IGNORECASE):
+            return ''
+        # "exception: WBAT at 1-2 wks for..." is a later step, not a start.
+        if (re.match(r'\s+(?:at|by|after|wks?|weeks?)\s+\d', after, re.IGNORECASE)
+                or re.search(r'\b(?:wks?|weeks?)\s+\d', before, re.IGNORECASE)):
+            continue
+        if _WB_GROUP_RE.search(clause):
+            return ''
+    return start
 
 
 _MONTHS = {
@@ -371,7 +468,7 @@ def build_protocols(records, paths=None, cpg=None, variants=None, tags=None):
             'surgeons': normalize(record.get('Surgeon(s) / Author(s)')),
             'publicationDate': normalize(record.get('Publication Date')),
             'wbStatus': wb_status,
-            'wbInitial': extract_wb_initial(wb_status),
+            'wbInitial': extract_wb_initial(wb_status, category),
             'keyRestrictions': normalize(record.get('Key Restrictions')),
             'timelinePhases': normalize(record.get('Timeline / Phases')),
             'notes': normalize(record.get('Notes')),

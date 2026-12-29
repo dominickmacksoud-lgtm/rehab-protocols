@@ -232,7 +232,12 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function trackGuidelineLink(a) {
+      gtag('event', 'external_link_click', { url: a.getAttribute('href'), condition: a.dataset.condition });
     }
 
     function truncate(s, n) {
@@ -251,7 +256,9 @@
       const container = document.getElementById('org-filters');
       const allBtn = `<button class="filter-btn active" aria-pressed="true" onclick="setOrgFilter('', this)">All</button>`;
       const orgBtns = orgs.map(o =>
-        `<button class="filter-btn" aria-pressed="false" onclick="setOrgFilter('${escHtml(o)}', this)">${escHtml(o)}</button>`
+        // The name rides in data-org, not inside the onclick: an apostrophe there
+        // ("APTA Women's Health") ended the JavaScript string and killed the button.
+        `<button class="filter-btn" aria-pressed="false" data-org="${escHtml(o)}" onclick="setOrgFilter(this.dataset.org, this)">${escHtml(o)}</button>`
       ).join('');
       container.innerHTML = allBtn + orgBtns;
     }
@@ -295,7 +302,7 @@
           ${rec ? `<div class="card-detail card-rec"><span>${escHtml(rec)}</span></div>` : ''}
           <div class="card-footer">
             <a href="${escHtml(g.url)}" target="_blank" rel="noopener" class="view-btn"
-               onclick="event.stopPropagation();gtag('event','external_link_click',{url:'${escHtml(g.url)}',condition:'${escHtml(g.condition)}'})">View Guideline →</a>
+               data-condition="${escHtml(g.condition)}" onclick="event.stopPropagation();trackGuidelineLink(this)">View Guideline →</a>
           </div>
         </div>`;
     }
@@ -455,7 +462,7 @@
         </div>
         <div class="modal-actions" style="margin-top:1.5rem;">
           <a href="${escHtml(g.url)}" target="_blank" rel="noopener" class="view-btn"
-             onclick="gtag('event','external_link_click',{url:'${escHtml(g.url)}',condition:'${escHtml(g.condition)}'})">View Guideline →</a>
+             data-condition="${escHtml(g.condition)}" onclick="trackGuidelineLink(this)">View Guideline →</a>
         </div>`;
       document.getElementById('guideline-modal').style.display = 'flex';
       document.body.style.overflow = 'hidden';

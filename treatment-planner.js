@@ -217,6 +217,9 @@
     state.mode = 'library';
     state.protocol = p;
     els.procedure.value = clean(p.name);
+    // Marks text we filled in, so only that is cleared later. Typing in the
+    // field turns it off; render() must not turn it back on.
+    els.procedure.dataset.fromLibrary = 'true';
     els.cpg.checked = true;
     buildVariantOptions(p);
     els.search.value = '';
@@ -229,10 +232,16 @@
     render();
   }
 
+  // Drops the prefilled protocol name but keeps anything the clinician typed.
+  function clearPrefilledProcedure() {
+    if (els.procedure.dataset.fromLibrary === 'true') { els.procedure.value = ''; }
+    els.procedure.dataset.fromLibrary = 'false';
+  }
+
   function useCustom() {
     state.mode = 'custom';
     state.protocol = null;
-    if (els.procedure.dataset.fromLibrary === 'true') { els.procedure.value = ''; }
+    clearPrefilledProcedure();
     closeResults();
     setQueryParam('');
     render();
@@ -251,7 +260,7 @@
   function clearProtocol() {
     state.protocol = null;
     state.mode = 'library';
-    if (els.procedure.dataset.fromLibrary === 'true') { els.procedure.value = ''; }
+    clearPrefilledProcedure();
     setQueryParam('');
     render();
     els.search.focus();
@@ -264,7 +273,6 @@
     els.backBtn.hidden = !custom;
     els.source.hidden = custom || !p;
     els.empty.hidden = custom || !!p;
-    els.procedure.dataset.fromLibrary = (!custom && p) ? 'true' : 'false';
 
     if (custom || !p) { return; }
 
@@ -309,7 +317,9 @@
     if (isNaN(s.getTime())) { return null; }
     var t = new Date();
     t.setHours(0, 0, 0, 0);
-    return Math.floor(Math.floor((t - s) / 86400000) / 7);
+    // Round to whole days first: a spring clock change makes one day 23 hours
+    // long, and flooring that lost a full week on some dates.
+    return Math.floor(Math.round((t - s) / 86400000) / 7);
   }
 
   function planNumbers() {
@@ -381,11 +391,12 @@
     }
 
     s += '## Patient\n\n';
-    s += line('Age range', els.age.value);
+    s += line('Age range', els.age.value || 'not specified');
     if (p) { s += line('Procedure', els.procedure.value); }
     var vc = variantChoice();
     if (vc) { s += line(vc.label, vc.value || 'not specified'); }
-    s += line(postop ? 'Date of surgery' : 'Date of injury or onset', els.surgdate.value);
+    // Weeks only. An exact surgery date is a HIPAA identifier and the plan does
+    // not need it, so it never leaves the form.
     if (start !== null) {
       s += line(postop ? 'Weeks post-op as of today' : 'Weeks since onset as of today', String(start));
     }

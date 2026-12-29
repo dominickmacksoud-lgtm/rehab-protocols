@@ -7,6 +7,7 @@ Runs no network calls and writes nothing. Exit 0 = clean, 1 = failures found.
     python rp_verify.py --links      # internal link resolution only
     python rp_verify.py --ledger     # slug-ledger invariants only
     python rp_verify.py --sitemap    # sitemap checks only
+    python rp_verify.py --badges     # weight-bearing badge rule only
 
 Checks that do not live here because they need to run the generator:
   - idempotency (run twice, `git status --porcelain` must be empty)
@@ -423,6 +424,68 @@ def check_sitemap(rep):
             rep.fail('sitemap.xml', f'lists a noindex page: {loc}')
 
 
+# ── Weight-bearing badges ─────────────────────────────────────────────────────
+
+# Real WB Status wording and the badge it must give. A wrong badge is a clinical
+# error (flat-foot protocols once read as full weight bearing), so any change to
+# rp_data.extract_wb_initial has to keep all of these.
+WB_BADGE_CASES = [
+    ('Knee', 'NWB in splint wks 0-2; TDWB in boot wks 2-4; FWB wk 7+', 'NWB'),
+    ('Knee', 'NWB x 4 wks; FWB at 6 wks; exception: WBAT at 1-2 wks for patellar/trochlear lesion', 'NWB'),
+    ('Ankle/Foot', 'NWB in post-op splint; CAM boot with wedging: wk 2-4: 25% BW 2" wedge', 'NWB'),
+    ('Knee', 'TTWB (25%) x 2 wks; 50% WB wks 2-6; FWB after 6 wks', 'TDWB'),
+    ('Knee', 'TTWB', 'TDWB'),
+    ('Knee', 'Touchdown WB (1/6 body weight) wks 1-2; WBAT wean crutches wks 2-6', 'TDWB'),
+    ('Knee', 'Heel touch WB with crutches wks 0-6; progress to FWB at 8 wks', 'TDWB'),
+    ('Hip', 'FFWB (20 lbs)', 'PWB'),
+    ('Hip', '50% flat-foot WB (FFWB) first 2 weeks, avoid toe-touch WB', 'PWB'),
+    ('Hip', '20 lb foot-flat weight bearing with crutches initially; gradually increase to WBAT 3-6 wks', 'PWB'),
+    ('Hip', '≤20% BW with axillary crutches x 6 wks; then WBAT progression to FWB', 'PWB'),
+    ('Knee', 'Partial WB with crutches and brace locked in extension; full WB by 6-8 wks', 'PWB'),
+    ('Hip', 'WBAT with assistive device; D/C when gait normalized; avoid toe-touch WB', 'WBAT'),
+    ('Hip', 'Commonly WBAT; PWB/TTWB more common with complex revisions or bone grafting', 'WBAT'),
+    ('Knee', '100% WB with brace locked in full extension Phases I-II', 'FWB'),
+    ('Knee', 'Full weight bearing immediately; no brace', 'FWB'),
+    # No badge: arm, vague, a milestone, or a start that depends on the patient.
+    ('Shoulder', 'FWB; sling at all times wks 0-3', ''),
+    ('Wrist/Hand', 'NWB surgical UE', ''),
+    ('Hip', 'Protected WB (no cast) x 6 weeks', ''),
+    ('Knee', 'WB in locked brace (full extension) x 4 wks; FWB with brace opened at wk 4+', ''),
+    ('Knee', 'FWB independent of crutches when no antalgia', ''),
+    ('Knee', 'Brace locked ext for ambulation; NWB ROM 0-60° wk 3; WB per Ortho', ''),
+    ('Knee', 'Per graft type: BPTB WBAT; Hamstring PWB initially', ''),
+    ('Knee', 'WBAT with brace locked and crutches initially; allograft/hamstring autograft: PWB x 6 wks', ''),
+    ('Knee', 'WBAT with crutches; brace locked; TTWB x6 weeks if concurrent PLC or LCL repair', ''),
+    ('Hip', '50% WB first 2 wks (non-WB if microfracture noted in op report); WBAT at 2 wks', ''),
+    ('Hip', 'Either WBAT or TTWB with walker (depends on fracture and fixation type)', ''),
+    ('Hip', 'FWB (Grade 1); WBAT (Grade 2); NWB 0-1 wk progressing to FWB x 4 wks (Grade 2+/3)', ''),
+    ('Knee', 'WBAT, 50% WB x4wks, or NWB x4wks per surgeon', ''),
+    ('Knee', 'WBAT immediately post-op; TDWB wks 0-2, partial wks 2-4, WBAT wks 4-6', ''),
+]
+
+
+def check_wb_badges(rep):
+    import rp_data
+    for region, text, want in WB_BADGE_CASES:
+        rep.checked += 1
+        got = rp_data.extract_wb_initial(text, region)
+        if got != want:
+            rep.fail('rp_data.py', f"badge for '{text[:60]}' is '{got}', expected '{want}'")
+
+    # Every badge the data produces needs a homepage filter button and a colour.
+    home = (ROOT / 'index.html').read_text(encoding='utf-8')
+    css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+    records, _ = rp_data.load_records()
+    used = {rp_data.extract_wb_initial(r.get('WB Status'), (r.get('Body Region Display') or '').strip())
+            for r in records} - {''}
+    for status in sorted(used):
+        rep.checked += 1
+        if f"setWbFilter('{status}'" not in home:
+            rep.fail('index.html', f'no WB Status filter button for {status}')
+        if f'.wb-{status} ' not in css:
+            rep.fail('styles.css', f'no badge colour for {status}')
+
+
 # ── Entry ─────────────────────────────────────────────────────────────────────
 
 def main():
@@ -433,9 +496,11 @@ def main():
     ap.add_argument('--jsonld', action='store_true')
     ap.add_argument('--ledger', action='store_true')
     ap.add_argument('--sitemap', action='store_true')
+    ap.add_argument('--badges', action='store_true')
     args = ap.parse_args()
 
-    selected = any([args.pages, args.links, args.jsonld, args.ledger, args.sitemap])
+    selected = any([args.pages, args.links, args.jsonld, args.ledger, args.sitemap,
+                    args.badges])
     run = lambda flag: (not selected) or flag
 
     ok = True
@@ -449,6 +514,8 @@ def main():
         r = Report(); check_ledger(r);  ok &= r.summary('Slug ledger')
     if run(args.sitemap):
         r = Report(); check_sitemap(r); ok &= r.summary('Sitemap')
+    if run(args.badges):
+        r = Report(); check_wb_badges(r); ok &= r.summary('Weight-bearing badges')
 
     print()
     if ok:

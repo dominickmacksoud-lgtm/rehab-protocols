@@ -131,10 +131,11 @@
               <div class="tp-field">
                 <label for="tp-age">Age range</label>
                 <select id="tp-age">
+                  <option value="" selected>Choose an age range</option>
                   <option>Under 18</option>
                   <option>18 to 29</option>
                   <option>30 to 39</option>
-                  <option selected>40 to 49</option>
+                  <option>40 to 49</option>
                   <option>50 to 59</option>
                   <option>60 to 69</option>
                   <option>70 and over</option>
@@ -150,7 +151,8 @@
 
               <div class="tp-field">
                 <label for="tp-surgdate" id="tp-date-label">Date of surgery</label>
-                <input id="tp-surgdate" type="date" />
+                <input id="tp-surgdate" type="date" aria-describedby="tp-date-hint" />
+                <span class="tp-hint" id="tp-date-hint">Used only to count the weeks. The prompt gets the number of weeks, never the date.</span>
               </div>
               <div class="tp-derived" id="tp-weeks-out" aria-live="polite"></div>
 

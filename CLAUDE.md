@@ -58,12 +58,20 @@ the first run, `git add -A`, run the generator again, and check that `git diff` 
 empty (the second run must change nothing).
 
 **Edit `protocols-import.csv` line by line, never with a whole-file
-DictReader/DictWriter round trip.** Three OSMS rows carry more than 13 fields
-(unescaped quotes in their Notes), so `csv.DictWriter` raises *after* truncating
-the file it opened. A round trip also re-quotes hundreds of untouched rows. To
-change a row, parse and rewrite only that line; to add rows, append bytes (the
-`/ingest-protocols` command has a tested snippet). The file is bare-LF, no BOM,
-one record per line.
+DictReader/DictWriter round trip.** A round trip re-quotes hundreds of untouched
+rows. To change a row, parse and rewrite only that line; to add rows, append bytes
+(the `/ingest-protocols` command has a tested snippet). The file is bare-LF, no
+BOM, one record per line. Wrap any field containing a comma in double quotes and
+write a quote inside it as `""`, not `\"`. Both generators stop on a row with the
+wrong number of columns, because that shifts every later field into the wrong place.
+
+**Weight-bearing badges** come from the WB Status text through
+`extract_wb_initial()` in `rp_data.py`. Toe-touch, touchdown and heel-touch are
+TDWB; flat-foot, partial, percent and pound limits are PWB. There is no badge for
+arm protocols, for vague terms ("modified WB"), or when the starting status differs
+by graft, procedure, grade or surgeon. No badge is safer than a wrong one.
+`python rp_verify.py --badges` checks the rule against real wording; add a case
+there whenever you change it.
 
 **Known expected generator warnings.** Neither needs action:
 - `Shares URL with row N but different Surgery Type` (21 rows). One PDF covers

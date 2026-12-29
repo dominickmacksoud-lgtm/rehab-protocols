@@ -39,6 +39,11 @@ def main():
         errors = []
 
         for i, row in enumerate(reader, start=2):  # row 1 is header
+            # Extra fields land under the key None, missing ones read as None.
+            # Either way an unquoted comma has shifted the later columns.
+            if None in row or any(v is None for v in row.values()):
+                errors.append(f"Row {i}: wrong number of columns (check the quoting)")
+                continue
             url = row["Guideline URL"].strip()
             if not url:
                 errors.append(f"Row {i}: empty URL")
