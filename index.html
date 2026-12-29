@@ -101,7 +101,7 @@
           <label for="protocol-search" class="sr-only">Search protocols</label>
           <div class="search-input-container">
             <input id="protocol-search" type="search" placeholder='Search protocols — try "ACL", "NWB", or surgeon name. Press "/" to focus.' />
-            <button id="clear-search" onclick="clearSearch()" style="display: none;">✕</button>
+            <button id="clear-search" onclick="clearSearch()" aria-label="Clear search" style="display: none;">✕</button>
           </div>
         </div>
       </div>
@@ -154,7 +154,7 @@
         <div class="display-controls">
           <div class="filter-group">
             <span class="filter-label">Per page</span>
-            <select id="page-size-select" class="page-size-select" onchange="setPageSize(this.value)">
+            <select id="page-size-select" class="page-size-select" onchange="setPageSize(this.value)" aria-label="Results per page">
               <option value="10">10</option>
               <option value="25" selected>25</option>
               <option value="50">50</option>
@@ -162,8 +162,8 @@
             </select>
           </div>
           <div class="view-toggle">
-            <button id="grid-view-btn" class="view-toggle-btn active" onclick="setView('grid')" title="Grid view">⊞</button>
-            <button id="list-view-btn" class="view-toggle-btn" onclick="setView('list')" title="List view">≡</button>
+            <button id="grid-view-btn" class="view-toggle-btn active" onclick="setView('grid')" title="Grid view" aria-label="Grid view" aria-pressed="true">⊞</button>
+            <button id="list-view-btn" class="view-toggle-btn" onclick="setView('list')" title="List view" aria-label="List view" aria-pressed="false">≡</button>
           </div>
         </div>
       </div>
@@ -772,8 +772,11 @@
 
     function setView(view) {
       currentView = view;
-      document.getElementById('grid-view-btn').classList.toggle('active', view === 'grid');
-      document.getElementById('list-view-btn').classList.toggle('active', view === 'list');
+      ['grid', 'list'].forEach(v => {
+        const btn = document.getElementById(v + '-view-btn');
+        btn.classList.toggle('active', v === view);
+        btn.setAttribute('aria-pressed', String(v === view));
+      });
       renderAll();
     }
 
