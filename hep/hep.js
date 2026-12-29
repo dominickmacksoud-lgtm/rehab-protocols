@@ -61,7 +61,7 @@
   }
   function matches(e, query) {
     return normalize(query).split(' ').filter(Boolean).every(function (word) {
-      return wordMatches(word, e) || (ABBREVIATIONS[word] || []).some(function (phrase) {
+      return wordMatches(word, e) || (Object.hasOwn(ABBREVIATIONS, word) ? ABBREVIATIONS[word] : []).some(function (phrase) {
         return phrase.split(' ').every(function (w) { return wordMatches(w, e); });
       });
     });
@@ -142,7 +142,7 @@
 
   // ── The printed handout. Kept current so the browser's own Print works too. ─
   function printValue(key, value) {
-    if (key === 'hold' && /^[\d\s-]+$/.test(value)) return value + (value === '1' ? ' second' : ' seconds');
+    if (key === 'hold' && /^[\d\s–-]+$/.test(value)) return value + (value === '1' ? ' second' : ' seconds');
     return value;
   }
   function renderHandout() {

@@ -21,7 +21,7 @@ Static HTML/CSS/JS site. No build step. Push to `master` on GitHub (dominickmack
 | `cpg_pairings.csv` | Hand-curated protocol-to-guideline pairings for the Treatment Planner; matches protocols by topic or **pid**, guidelines by URL |
 | `popularity.json` | Auto-managed GA4 usage data behind the Popular/Trending/Planned tags |
 | `ga-popularity.py` | Weekly GA4 export that writes `popularity.json` |
-| `search-synonyms.js` | Search synonym map used by `index.html` |
+| `search-synonyms.js` | Search synonym map used by `index.html`, `guidelines/` and the Treatment Planner |
 | `treatment-planner.js` | Treatment Planner app (`/treatment-planner/`) |
 | `templates/` | Page templates used by the generator |
 | `guidelines-import.csv` | Guidelines master data |
@@ -197,7 +197,8 @@ python check-links.py --failed           # only what failed last run
 
 Exit codes: `0` clean, `1` broken links found, `2` script error. Results land in
 `link-report.json` (gitignored), which also powers `--failed` and the
-"newly broken since last run" diff.
+"newly broken since last run" diff. A partial check (`--filter`, `--failed`) prints its
+results but leaves that file alone.
 
 Statuses worth knowing:
 - **BROKEN** — real HTTP failure. Fix the CSV.

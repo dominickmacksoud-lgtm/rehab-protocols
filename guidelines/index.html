@@ -215,6 +215,7 @@
     </div>
   </footer>
 
+  <script defer src="../search-synonyms.js"></script>
   <script defer src="../guidelines.js"></script>
   <script>
     /* ── State ── */
@@ -274,9 +275,9 @@
 
     function getFiltered() {
       // Every word of the query must appear somewhere in the guideline (any field)
-      const tokens = currentQuery ? currentQuery.toLowerCase().split(/\s+/).filter(Boolean) : [];
+      const tokens = rpSearchTokens(currentQuery);
       return guidelines.map((g, idx) => ({ g, idx })).filter(({ g }) => {
-        const matchQuery = !tokens.length || tokens.every(t => searchHaystack(g).includes(t));
+        const matchQuery = !tokens.length || tokens.every(t => rpTokenMatches(searchHaystack(g), t));
         const matchCat = !currentCategory || g.bodyRegionDisplay.split(',').map(s => s.trim()).includes(currentCategory);
         const matchOrg = !currentOrg || g.issuingOrg === currentOrg;
         return matchQuery && matchCat && matchOrg;
@@ -497,12 +498,24 @@
       if (e.target === document.getElementById('guideline-modal')) closeModal();
     }
 
+    // The page's structured data links each guideline as /guidelines/#low-back-pain.
+    // Same slug rule as anchor() in generate-guidelines.py.
+    function openFromHash() {
+      const slug = location.hash.slice(1);
+      if (!slug) return;
+      const idx = guidelines.findIndex(g =>
+        g.condition.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === slug);
+      if (idx >= 0) openModal(idx);
+    }
+
     /* ── Init ── */
     document.addEventListener('DOMContentLoaded', function () {
       document.querySelectorAll('.category-card').forEach(c => c.setAttribute('aria-pressed', 'false'));
 
       renderOrgButtons();
       renderAll();
+      openFromHash();
+      window.addEventListener('hashchange', openFromHash);
 
       let slashJustFocused = false;
       const searchEl = document.getElementById('guideline-search');
