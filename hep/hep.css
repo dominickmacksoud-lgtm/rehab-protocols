@@ -6,6 +6,8 @@
 .hep-intro { padding: 2rem 0 1.25rem; }
 .hep-intro h1 { margin: 0 0 0.35rem; font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.2; }
 .hep-intro p { margin: 0; color: var(--color-text); }
+.hep-intro .hep-growing { margin-top: 0.35rem; }
+.hep-growing a { color: var(--color-primary); font-weight: 600; }
 .hep-intro .hep-privacy { margin-top: 0.35rem; font-size: 0.9rem; color: var(--color-muted); }
 
 .hep-bar {
