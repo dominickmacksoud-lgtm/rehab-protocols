@@ -42,6 +42,28 @@ def card_meta(record, limit=70):
     return truncate(authors, budget) + sep + date
 
 
+# Body regions the free HEP Builder covers well. Neck, ankle, elbow and hand have
+# only a few exercises, so they get no link yet. Lumbar is picked by topic below.
+HEP_REGIONS = {'Shoulder', 'Hip', 'Knee'}
+
+
+def render_hep_link(record, topic):
+    """Link to the HEP Builder filtered by body region, or '' for thin regions.
+
+    The filter knows the region only, not the protocol, so the wording must never
+    suggest that the exercises were chosen for this surgery or phase. It does not
+    name the region either: that read as if the builder held nothing else.
+    """
+    region = normalize(record.get('Body Region Display'))
+    if region == 'Spine' and (topic.startswith('lumbar-') or topic.endswith('back-pain')):
+        region = 'Lumbar'
+    elif region not in HEP_REGIONS:
+        return ''
+    return (f'      <p class="rp-hep">Making a handout? <a href="/hep/?region={region}">'
+            f'Open the free HEP Builder</a>. '
+            f'Check each exercise against this protocol\'s restrictions.</p>\n')
+
+
 def unique_words(record):
     fields = ['WB Status', 'Key Restrictions', 'Timeline / Phases', 'Notes']
     return len(' '.join(normalize(record.get(f)) for f in fields).split())
@@ -312,6 +334,7 @@ def generate(records, protocols, resolved=None, rekey=None):
                 source_url=esc(source_url),
                 source_host=esc(T.host_of(source_url)),
                 planner_path=esc(path),
+                hep_link=render_hep_link(record, topic),
                 siblings=sib_html,
                 topic_slug=esc(topic), topic_display=esc(meta['display']),
                 region=esc(region or 'All'), region_path=esc(region_path),

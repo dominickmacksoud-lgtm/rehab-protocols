@@ -95,6 +95,11 @@ def sync_counts(protocols):
         ROOT / 'about' / 'index.html',
         r'(<span class="stat-number" id="about-protocol-count">)\d+(</span>)',
         rf'\g<1>{total}\2', f'about-protocol-count -> {total}')
+    sources = len({p['sourceOrganization'] for p in protocols if p['sourceOrganization']})
+    rp_data.sync_count(
+        ROOT / 'about' / 'index.html',
+        r'(<span class="stat-number" id="about-source-count">)\d+(</span>)',
+        rf'\g<1>{sources}\2', f'about-source-count -> {sources}')
 
     counts = rp_data.region_counts(protocols)
 

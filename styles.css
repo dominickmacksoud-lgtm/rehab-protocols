@@ -1403,6 +1403,8 @@ main:not(.rp-page) > .rp-siblings { margin-bottom: 1rem; }
 .waitlist-form input[type="email"]:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(29,122,110,0.18); }
 .waitlist-radios { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; font-size: 0.9rem; color: var(--color-muted); }
 .waitlist-radios label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.waitlist-form[hidden] { display: none; }
+.waitlist .waitlist-done { color: var(--color-text); font-weight: 600; margin: 0; }
 .waitlist-fineprint { font-size: 0.8rem; color: var(--color-muted); margin-top: 1rem; }
 
 /* ── Responsive ──────────────────────────────────────────────────────────────── */
@@ -1605,6 +1607,10 @@ body[data-tp-dirty="true"] .tp-held-notice { display: block; }
 
 .tp-privacy { max-width: 78ch; margin: 2rem 0 0; font-size: 0.8rem; color: var(--color-muted); line-height: 1.6; }
 .tp-privacy strong { color: var(--color-secondary); font-weight: 600; }
+
+/* Link to the HEP Builder on generated protocol pages, under the two buttons. */
+.rp-hep { margin: 1.1rem 0 0; font-size: 0.88rem; color: var(--color-muted); }
+.rp-hep a { color: var(--color-primary); font-weight: 600; }
 
 /* Secondary CTA on generated protocol pages, next to "View Original Protocol". */
 .rp-cta-alt { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }

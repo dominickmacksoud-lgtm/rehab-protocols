@@ -110,6 +110,7 @@
           <input type="email" name="email" placeholder="you@clinic.com" required aria-label="Email address" />
           <button type="submit" class="btn btn-primary">Notify me</button>
         </form>
+        <p class="waitlist-done" id="waitlist-done" role="status"></p>
         <p class="waitlist-fineprint">No spam. We'll only email you about Pro.</p>
       </section>
     </div>
@@ -170,6 +171,26 @@
       html.setAttribute('data-theme', isDark ? 'light' : 'dark');
       localStorage.setItem('rp_theme', isDark ? 'light' : 'dark');
     }
+
+    // Send the waitlist form without leaving the page, so a signup is counted only
+    // once Formspree accepts it. Anything else falls back to the ordinary form post.
+    // The email address goes to Formspree only, never to analytics.
+    (function () {
+      const form = document.querySelector('.waitlist-form');
+      const button = form.querySelector('button');
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (button.disabled) return;
+        button.disabled = true;
+        fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+          .then(function (response) { if (!response.ok) throw new Error('not accepted'); })
+          .then(function () {
+            form.hidden = true;
+            document.getElementById('waitlist-done').textContent = "You're on the list. We'll email you when Pro is ready.";
+            if (typeof gtag === 'function') gtag('event', 'waitlist_submit', { interest: form.elements.interest.value });
+          }, function () { button.disabled = false; form.submit(); });
+      });
+    })();
   </script>
 </body>
 </html>
